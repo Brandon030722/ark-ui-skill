@@ -21,6 +21,20 @@ git clone https://github.com/Brandon030722/ark-ui-skill.git "$CODEX_HOME/skills/
 
 已经存在旧版本时，先备份自己的改动，再在该目录执行 `git pull`。安装后可直接在任务中写 `$ark-ui` 调用。
 
+## 宣传素材
+
+仓库内包含一组由真实样例界面编排的宣传图，提供 1600×900 横版和 1080×1350 竖版两种比例：
+
+![Ark UI 横版宣传封面](assets/promo/output/01-cover-landscape.png)
+
+![Ark UI 竖版宣传封面](assets/promo/output/05-cover-portrait.png)
+
+完整素材位于 `assets/promo/output/`，可编辑源文件位于 `assets/promo/`。重新生成全部八张图片：
+
+```bash
+node "$CODEX_HOME/skills/ark-ui/scripts/capture-promos.mjs"
+```
+
 ## 五种风格族
 
 | 键名 | 风格定位 | 视觉特征 | 适合场景 |
@@ -88,6 +102,7 @@ React 使用：
 - `assets/starter-vanilla/`：带风格与深度选择器的原生 HTML/CSS/JS 示例。
 - `assets/react/`：带 `theme` 与 `depth` 接口的 React 组件。
 - `assets/showcases/`：五个风格族的独立可运行样例。
+- `assets/promo/`：可编辑的宣传图源文件与横竖版 PNG 成品。
 - `assets/tokens/ark-ui.tokens.json`：风格和深度配置参考。
 
 ## 验证

@@ -166,6 +166,7 @@ Record the page URL, asset URL, retrieval date, observed framework, colors, font
 - `assets/react/`: portable React shell, panels, theme switcher, and CSS.
 - `assets/tokens/ark-ui.tokens.json`: five evidence-derived theme families using safe fallback font stacks.
 - `assets/showcases/`: five original, inspectable complex-level UI samples with four-level depth controls.
+- `assets/promo/`: editable promotional compositions and eight generated landscape/portrait PNGs.
 - `references/depth-levels.md`: four-level application-depth rubric, selection rules, complex-level calibration, and validation scorecard.
 - `references/family-depth-matrix.md`: family-specific shell, content, instrumentation, and depth adaptation rules.
 - Starter and React assets expose `data-ark-depth` / `depth` alongside the existing family selector.
@@ -173,3 +174,4 @@ Record the page URL, asset URL, retrieval date, observed framework, colors, font
 - `scripts/audit-ark-ui.mjs`: flag missing accessibility/responsiveness and common imitation clichés.
 - `scripts/analyze-css-evidence.py`: extract color, font, motion, and geometry evidence from public CSS.
 - `scripts/capture-showcases.mjs`: render the five samples at exact desktop and optional mobile CDP viewports, then fail on horizontal overflow.
+- `scripts/capture-promos.mjs`: regenerate the social promotion set from the original showcase screenshots.
