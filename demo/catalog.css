@@ -1,0 +1,45 @@
+:root {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #242621;
+  background: #efeee7;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(76rem, 100% - 3rem); margin: 0 auto; padding-block: clamp(3rem, 9vw, 8rem); }
+.intro { display: grid; padding-bottom: clamp(2rem, 5vw, 4rem); border-top: 5px solid; }
+.intro p:first-child { margin: 1.25rem 0; font-size: 0.9rem; }
+.intro h1 { margin: 0; font: 700 clamp(5rem, 15vw, 12rem)/0.78 "Archivo Narrow", "Arial Narrow", system-ui, sans-serif; letter-spacing: -0.09em; }
+.intro p:last-child { margin: 1.6rem 0 0; max-width: 42ch; line-height: 1.7; color: #4a4c43; }
+section + section { margin-top: 3.5rem; }
+h2 { margin: 0 0 0.85rem; font-size: 1.2rem; }
+ul { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
+.families { display: grid; grid-template-columns: 1fr 1.3fr 1fr 1fr 0.85fr; }
+.families li { min-width: 0; color: var(--ink); background: var(--field); }
+.families a { min-height: 8rem; padding: 1.2rem 0.85rem; display: grid; align-content: space-between; gap: .5rem; border-top: 5px solid var(--signal); }
+.families a:hover { box-shadow: inset 0 -5px var(--signal); }
+.families strong { font-size: clamp(1.1rem, 2.4vw, 2rem); line-height: 1; overflow-wrap: anywhere; }
+.families span { font-size: 0.9rem; }
+.ark { --ink: #fff; --field: #161c20; --signal: #54cae7; }
+.endfield { --ink: #22241e; --field: #deded5; --signal: #e8bc20; }
+.exa { --ink: #eff1f6; --field: #22283a; --signal: #9ce1dd; }
+.exa strong { font-family: Georgia, serif; }
+.popucom { --ink: #182338; --field: #a7dcf4; --signal: #f4c645; }
+.corporate { --ink: #f4f4ed; --field: #33332d; --signal: #d4e256; }
+.factions { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #75776b; column-gap: 1.5rem; }
+.factions a { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; min-height: 3.4rem; padding: .95rem 0.35rem; border-bottom: 1px solid #a6a699; font-weight: 650; }
+.factions a:hover { background: #deded4; }
+.factions span { color: #4a4c43; font-size: .85rem; font-weight: 400; }
+@media (max-width: 820px) {
+  .factions { grid-template-columns: repeat(2, 1fr); }
+  .families { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 495px) {
+  main { width: calc(100% - 2rem); }
+  .families { grid-template-columns: repeat(2, 1fr); }
+  .families a { min-height: 5.75rem; }
+  .factions { column-gap: .8rem; }
+  .factions a { flex-direction: column; gap: .2rem; }
+}

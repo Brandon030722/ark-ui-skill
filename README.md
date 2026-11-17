@@ -1,8 +1,8 @@
-# Ark UI 使用说明
+# Ark UI
 
-Ark UI 是一套基于公开设计证据、采用 clean-room 方法实现的界面设计与前端工作流。它支持两个互相独立的选择轴：
+Ark UI 将四个产品风格、一个工作室风格和十二套泰拉阵营界面整合进同一仓库。使用时独立选择视觉归属和应用深度。
 
-1. **风格族**：`ark`、`endfield`、`exa`、`popucom`、`corporate`。
+1. **视觉归属**：`ark`、`endfield`、`exa`、`popucom`、`corporate`，或[泰拉十二阵营](packs/terra-faction-ui/references/faction-index.md)。
 2. **应用深度**：`minimal`、`moderate`、`complex`、`maximal`。
 
 本项目不是相关游戏或厂商的官方项目，不包含受保护的标志、角色立绘、宣传图或生产环境代码。风格族只用于描述从公开页面归纳出的构图、色彩、排版、几何和动效规律。
@@ -20,6 +20,19 @@ git clone https://github.com/Brandon030722/ark-ui-skill.git "$CODEX_HOME/skills/
 ```
 
 已经存在旧版本时，先备份自己的改动，再在该目录执行 `git pull`。安装后可直接在任务中写 `$ark-ui` 调用。
+
+指定阵营时，`$ark-ui` 会从仓库里的 [Terra 子包](packs/terra-faction-ui/SKILL.md)读取对应的配方、布局和控件。现有的 `$terra-faction-ui` 调用者可以从此仓库取同名子包独立安装。旧 Terra 仓库保留此前的版本与历史。
+
+## 运行样例
+
+```bash
+npm ci
+npm run dev
+```
+
+打开终端显示的本地地址即可进入十七套样例的目录。Ark 五个样例提供四档深度，Terra 十二个样例提供中等和极繁深度，以及两种阵营专属控件与传统控件实验台。若要预览静态产物，运行 `npm run build` 和 `npm run preview`。
+
+设计迭代参考了 [OJO App UI/UX Best Practices](https://github.com/touchine-ojo/OJO-Design-Skills/tree/3ef911afdc605395a9d74b39eacd0298b70960f9/skills/app-ui-ux-best-practices) 的风格推导、材质反馈和控件状态审计。具体做法见[设计细化方法](references/interface-refinement.md)，更新见 [Changelog](CHANGELOG.md)。
 
 ## 宣传素材
 

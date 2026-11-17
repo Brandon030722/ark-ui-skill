@@ -1,4 +1,4 @@
 interface:
   display_name: "Ark UI"
-  short_description: "Build evidence-based interfaces at a chosen depth"
-  default_prompt: "Use $ark-ui to design and implement an Endfield interface at complexity level 3."
+  short_description: "Design Ark product and Terra faction interfaces"
+  default_prompt: "Use $ark-ui to build a Lungmen transit desk at moderate depth with keyboard-operable permit controls."

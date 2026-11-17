@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN" data-terra-faction="rhine-lab" data-terra-depth="moderate" data-terra-task="dashboard" data-terra-element="sample-provenance-capsule" data-terra-layout="instrument-bench" data-terra-interaction="diagnostic-plate-2px" data-terra-control="tolerance-caliper">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Terra Faction UI Starter</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳至主要内容</a>
+
+    <header class="topbar">
+      <div class="identity">
+        <span aria-hidden="true" class="identity-mark"></span>
+        <div>
+          <strong>TERRA // FACTION SYSTEM</strong>
+          <small>ORIGINAL INTERFACE STARTER</small>
+        </div>
+      </div>
+
+      <form class="config" aria-label="界面预览设置">
+        <label>
+          <span>阵营</span>
+          <select id="faction">
+            <option value="rhine-lab" selected>莱茵生命</option>
+            <option value="lungmen-municipal">龙门（暂定）</option>
+            <option value="kazimierz-broadcast">卡西米尔</option>
+            <option value="laterano-notarial">拉特兰</option>
+            <option value="siracusa-dossier">叙拉古</option>
+            <option value="kjerag-alpine">谢拉格</option>
+            <option value="iberia-nautical">伊比利亚</option>
+            <option value="yan-archival">炎国</option>
+            <option value="leithanien-conservatory">莱塔尼亚</option>
+            <option value="penguin-logistics-street">企鹅物流（中等置信）</option>
+            <option value="blacksteel-contract">黑钢国际（中等置信）</option>
+            <option value="ursus-student">乌萨斯学生自治团（暂定）</option>
+          </select>
+        </label>
+
+        <label>
+          <span>深度</span>
+          <select id="depth">
+            <option value="minimal">1 / 极简</option>
+            <option value="moderate" selected>2 / 中等</option>
+            <option value="complex">3 / 复杂</option>
+            <option value="maximal">4 / 极繁</option>
+          </select>
+        </label>
+      </form>
+    </header>
+
+    <main id="main">
+      <section class="stage" aria-labelledby="screen-title">
+        <div class="stage-copy">
+          <p class="eyebrow" id="eyebrow">RHINE LAB / REVIEW 07</p>
+          <h1 id="screen-title">实验审阅台</h1>
+          <p class="lede" id="description">检查当前实验记录、样本状态与审批风险。</p>
+
+          <dl class="metrics" aria-label="当前状态">
+            <div>
+              <dt>当前阶段</dt>
+              <dd id="status-primary">复核中</dd>
+            </div>
+            <div>
+              <dt>待处理</dt>
+              <dd>03</dd>
+            </div>
+            <div>
+              <dt>最近更新</dt>
+              <dd><time datetime="2026-07-28T09:30:00+08:00">09:30</time></dd>
+            </div>
+          </dl>
+
+          <form class="starter-controls" id="starter-controls">
+            <fieldset>
+              <legend id="control-legend">DIAGNOSTIC THRESHOLD</legend>
+              <label class="starter-check">
+                <input id="condition-a" type="checkbox" checked>
+                <span class="starter-check-shape" aria-hidden="true"></span>
+                <span id="condition-a-label">来源链完整</span>
+              </label>
+              <label class="starter-check">
+                <input id="condition-b" type="checkbox" checked>
+                <span class="starter-check-shape" aria-hidden="true"></span>
+                <span id="condition-b-label">风险说明已阅</span>
+              </label>
+            </fieldset>
+            <label class="starter-range">
+              <span id="range-label">活性审阅阈值</span>
+              <output id="range-output" for="faction-range">0.72</output>
+              <input id="faction-range" type="range" min="0.6" max="0.8" step="0.01" value="0.72">
+            </label>
+            <section class="signature-control" id="signature-control" aria-labelledby="signature-title"></section>
+          </form>
+
+          <button class="primary-action" id="primary-action" type="button">
+            提交审阅
+          </button>
+          <p class="action-status" id="action-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="instrument" aria-hidden="true">
+          <span class="instrument-index">07</span>
+          <span class="instrument-line"></span>
+          <span class="instrument-point"></span>
+          <span class="secondary-profile" id="secondary-profile">温度容差尺 · 22—25°C</span>
+          <span class="element-profile" id="element-profile">样本来源舱 / SAMPLE PROVENANCE</span>
+        </div>
+      </section>
+
+      <section class="workbench" aria-label="工作区">
+        <article class="queue">
+          <header>
+            <p class="micro">ACTIVE QUEUE</p>
+            <h2>待处理记录</h2>
+          </header>
+          <ol>
+            <li class="is-active">
+              <span>01</span>
+              <div>
+                <strong>核心记录</strong>
+                <small>需要决策 · 09:30</small>
+              </div>
+            </li>
+            <li>
+              <span>02</span>
+              <div>
+                <strong>补充材料</strong>
+                <small>已验证 · 08:55</small>
+              </div>
+            </li>
+            <li>
+              <span>03</span>
+              <div>
+                <strong>关联记录</strong>
+                <small>等待更新 · 昨日</small>
+              </div>
+            </li>
+          </ol>
+        </article>
+
+        <article class="dossier">
+          <header>
+            <p class="micro">SELECTED RECORD</p>
+            <h2 id="record-title">审阅摘要</h2>
+          </header>
+          <div class="dossier-grid">
+            <div>
+              <span>责任人</span>
+              <strong>项目组 A</strong>
+            </div>
+            <div>
+              <span>优先级</span>
+              <strong>高</strong>
+            </div>
+            <div>
+              <span>风险</span>
+              <strong>需要确认</strong>
+            </div>
+            <div>
+              <span>下一步</span>
+              <strong>提交或退回</strong>
+            </div>
+          </div>
+          <details>
+            <summary>查看完整说明</summary>
+            <p>这里放置真实的背景、前置条件、例外和决策后果。不要用装饰性术语替代必要说明。</p>
+          </details>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <span>FACTION × DEPTH × TASK</span>
+      <span>Clean-room starter · No official game assets</span>
+    </footer>
+  </body>
+</html>

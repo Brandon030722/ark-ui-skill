@@ -1,11 +1,19 @@
 ---
 name: ark-ui
-description: "Design, implement, audit, or refactor web and game-adjacent interfaces using an evidence-based Hypergryph visual language with two independent choices: product family and application depth (1 minimal, 2 moderate, 3 complex, 4 maximal). Use for Hypergryph-, Arknights-, Endfield-, Rhodes Island-, industrial sci-fi-, editorial game-UI-, or bilingual technical-interface requests; for landing pages, dashboards, menus, HUD-like panels, design systems, HTML/CSS/JS/React components, and visual QA where the result should carry this family resemblance without copying protected logos or artwork."
+description: "Design, build, or refine evidence-based Hypergryph-inspired interfaces. Covers Arknights, Endfield, Ex Astris, POPUCOM, studio UI, and 12 named Terra factions including Rhine Lab, Lungmen, Laterano, and Penguin Logistics. Choose the identity, actual user task, and one of four independent depth levels. Use for dashboards, game menus, dossiers, route tools, component systems, and visual QA."
 ---
 
 # Ark UI
 
 Build original interfaces from documented visual and implementation evidence, not from vague “cyberpunk” prompting. Preserve usability, accessibility, project conventions, and the user's product identity.
+
+## Choose the visual owner
+
+- **Named Terra faction or institution:** route through the [Terra workflow](packs/terra-faction-ui/SKILL.md) and [faction index](packs/terra-faction-ui/references/faction-index.md). The faction owns the palette, spatial layout, control mechanics, motion, and evidence confidence. Use its references and starter in place of the product-family defaults below.
+- **Named product or studio, or broad Arknights UI:** use the product-family workflow below.
+- **Mixed brief:** choose the owner of the primary task. Borrow at most one explicitly named trait from a secondary identity.
+
+For design and refinement in either branch, apply [task-first refinement](references/interface-refinement.md). Match structure, typography, and surface behavior to the selected identity and test the result through its real controls.
 
 ## Start here
 

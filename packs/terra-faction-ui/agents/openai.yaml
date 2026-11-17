@@ -1,0 +1,4 @@
+interface:
+  display_name: "Terra Faction UI"
+  short_description: "Design and audit twelve Terra faction UI systems"
+  default_prompt: "Use $terra-faction-ui to design a faction-distinct, fully interactive Terra interface with a specified depth and real task state."

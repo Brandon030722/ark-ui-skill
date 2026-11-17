@@ -1,0 +1,19 @@
+{
+  "name": "ark-ui-showcases",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "audit:terra": "node packs/terra-faction-ui/scripts/validate-package.mjs && node packs/terra-faction-ui/scripts/audit-palette-separation.mjs && node packs/terra-faction-ui/scripts/audit-faction-ui.mjs packs/terra-faction-ui/assets/starter"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "vite": "7.3.6"
+  }
+}
