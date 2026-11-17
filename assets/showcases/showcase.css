@@ -20,6 +20,7 @@ button, a { font: inherit; }
   color: #000;
 }
 .skip-link:focus { transform: none; }
+.skip-link:not(:focus) { clip-path: inset(50%); }
 
 .family-showcase {
   --ink: #191919;

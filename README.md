@@ -36,17 +36,19 @@ npm run dev
 
 ## 宣传素材
 
-仓库内包含一组由真实样例界面编排的宣传图，提供 1600×900 横版和 1080×1350 竖版两种比例：
+新版素材来自合并后的浏览器实拍，覆盖四个产品风格、Corporate 和十二个泰拉阵营。控件页展示了实际操作触发的键盘焦点、选中、校验错误、提交前置、确认和写入结果。
 
-![Ark UI 横版宣传封面](assets/promo/output/01-cover-landscape.png)
+![Ark UI 横版宣传封面](assets/promo/ark-terra/01-ark-terra.png)
 
-![Ark UI 竖版宣传封面](assets/promo/output/05-cover-portrait.png)
+[四个产品风格](assets/promo/ark-terra/02-ark-families.png) · [泰拉：通行与审理](assets/promo/ark-terra/03-terra-civic.png) · [泰拉：仪器与交接](assets/promo/ark-terra/04-terra-operations.png) · [泰拉：路径与记录](assets/promo/ark-terra/05-terra-records.png) · [POPUCOM 竖版](assets/promo/ark-terra/06-popucom-portrait.png) · [控件状态](assets/promo/ark-terra/07-control-states.png) · [POPUCOM 前后对照](assets/promo/ark-terra/08-popucom-before-after.png)
 
-完整素材位于 `assets/promo/output/`，可编辑源文件位于 `assets/promo/`。重新生成全部八张图片：
+在本地运行 `npm run build` 和 `npm run preview -- --port 4186`。具备 Node Playwright 和 Edge 的环境可以重拍：
 
 ```bash
-node "$CODEX_HOME/skills/ark-ui/scripts/capture-promos.mjs"
+node scripts/capture-ark-terra-promo.mjs
 ```
+
+用 `ARK_PLAYWRIGHT_PATH` 指定独立的 Playwright 路径，用 `ARK_PROMO_BEFORE` 指定同视口的旧版实拍以重出对照页。原有风格与深度素材仍可在 [早期宣传素材](assets/promo/output/)查看。
 
 ## 五种风格族
 

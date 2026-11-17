@@ -91,7 +91,11 @@ const track = root.querySelector(".stage-track");
 const lede = root.querySelector(".family-lede");
 const intro = lede.textContent;
 const phaseDecor = root.querySelector(".panel-route");
-phaseDecor.setAttribute("aria-hidden", "true");
+phaseDecor?.setAttribute("aria-hidden", "true");
+const courseBoard = root.querySelector(".prism-course");
+const actionGroup = root.querySelector(".family-actions");
+const partyActions = root.querySelector(".party-actions");
+const selfSlot = root.querySelector(".slot-you");
 
 const selection = document.createElement("div");
 selection.className = "record-picker";
@@ -131,9 +135,13 @@ const pickerButtons = study.records.map(([name, recordState], index) => {
   detail.textContent = recordState;
   button.append(title, detail);
   button.addEventListener("click", () => {
+    const resetReady = Boolean(courseBoard && ready && selected !== index);
     selected = index;
+    if (resetReady) ready = false;
     render();
-    status.textContent = `Selected ${name}.`;
+    status.textContent = resetReady
+      ? `Selected ${name}. Your ready status was cleared.`
+      : `Selected ${name}.`;
   });
   selection.append(button);
   return button;
@@ -174,18 +182,35 @@ function render() {
   for (const [label, value] of facts) {
     addDefinition(panelList, label, label === "Players" && ready ? "3 of 4" : value);
   }
-  topStatusValue.textContent = root.dataset.family === "popucom"
-    ? (ready ? "3 of 4 ready" : "2 of 4 ready")
-    : panelState.textContent;
+  if (courseBoard) {
+    const values = Object.fromEntries(facts);
+    courseBoard.hidden = !showRecords;
+    courseBoard.dataset.route = String(selected);
+    courseBoard.querySelector("h2").textContent = name;
+    courseBoard.querySelector(".course-reward strong").textContent = values["Shared stars"];
+    courseBoard.querySelector("[data-prism-checkpoint]").textContent = values.Checkpoint;
+    panelTitle.textContent = "Your party";
+    panelState.textContent = ready ? "3 of 4 ready" : "2 of 4 ready";
+    selfSlot.dataset.ready = String(ready);
+    selfSlot.querySelector("small").textContent = ready ? "Ready" : "Not ready";
+    const actionTarget = showRecords ? partyActions : lede.parentElement;
+    if (actionGroup.parentElement !== actionTarget) actionTarget.append(actionGroup);
+  }
+  topStatusValue.textContent = panelState.textContent;
   pickerButtons.forEach((button, index) => {
     button.setAttribute("aria-pressed", String(index === selected));
-    button.querySelector("small").textContent = committed.has(index)
-      ? study.commit[1] : study.records[index][1];
+    const detail = button.querySelector("small");
+    if (courseBoard) {
+      detail.textContent = study.records[index].find(([label]) => label === "Checkpoint")[1];
+    } else {
+      detail.textContent = committed.has(index) ? study.commit[1] : study.records[index][1];
+    }
   });
-  phaseDecor.dataset.position = String(selected);
+  if (phaseDecor) phaseDecor.dataset.position = String(selected);
   primary.hidden = !showRecords;
   primary.disabled = Boolean(study.commit && (recordCommitted || facts.some(([label]) => label === "Blocker")));
   primary.textContent = root.dataset.family === "popucom" && ready ? "Undo ready" : primaryLabel;
+  if (courseBoard) primary.setAttribute("aria-pressed", String(ready));
   if (root.dataset.family === "exa" && selected === study.records.length - 1) {
     primary.textContent = "Review first entry";
   }

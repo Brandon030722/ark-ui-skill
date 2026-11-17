@@ -6,7 +6,8 @@
     <meta name="color-scheme" content="dark light" />
     <title>POPUCOM family — Prism party room</title>
     <link rel="stylesheet" href="showcase.css?v=2" />
-    <script src="showcase.js?v=1" defer></script>
+    <link rel="stylesheet" href="popucom.css?v=3" />
+    <script src="showcase.js?v=3" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#sample-main">Skip to sample</a>
@@ -26,18 +27,35 @@
         <section class="family-stage" aria-labelledby="popucom-title">
           <div class="family-decoration" aria-hidden="true"><span></span><span class="decor-secondary"></span><span class="decor-tertiary"></span></div>
           <div class="family-copy">
-            <p class="family-eyebrow">Co-op lobby / Color route</p>
-            <h1 id="popucom-title">Ready<br /><span>/ Together</span></h1>
-            <p class="family-lede">Pick a challenge and tell your teammates when you’re ready.</p>
-            <div class="family-actions"><button class="family-action primary" type="button" data-demo-action="You are ready. Two party slots remain open.">Ready up</button><button class="family-action" type="button" data-demo-action="Challenge picker opened on Prism Route.">Choose challenge</button></div>
+            <p class="family-eyebrow">Co-op lobby</p>
+            <h1 id="popucom-title">Pick a route<span>.</span></h1>
+            <p class="family-lede">Three challenges for a party of four.</p>
+            <div class="family-actions"><button class="family-action primary" type="button" data-demo-action>Ready up</button><button class="family-action" type="button" data-demo-action>Choose challenge</button></div>
           </div>
+          <section class="prism-course" aria-labelledby="prism-course-title">
+            <header>
+              <div><p>Selected challenge</p><h2 id="prism-course-title">Prism Route</h2></div>
+              <p class="course-reward"><strong>8</strong> shared stars</p>
+            </header>
+            <ol class="course-path" aria-label="Challenge checkpoints">
+              <li><i aria-hidden="true"></i><span>Start</span></li>
+              <li><i aria-hidden="true"></i><span data-prism-checkpoint>Color switch</span></li>
+              <li><i aria-hidden="true"></i><span>Finish</span></li>
+            </ol>
+          </section>
+          <div class="stage-track" aria-label="Available challenges"></div>
           <aside class="family-panel" aria-label="Party readiness">
-            <div class="panel-head"><span>PARTY // 204</span><strong>2 READY</strong></div>
-            <dl><div><dt>Players</dt><dd>02 / 04</dd></div><div><dt>Selected route</dt><dd>PRISM</dd></div><div><dt>Shared stars</dt><dd>08</dd></div></dl>
-            <div class="panel-route" aria-label="Challenge route contains four cooperative checkpoints"><i></i><i></i><i></i><i></i></div>
+            <div class="panel-head"><span>Party</span><strong>2 of 4 ready</strong></div>
+            <ul class="party-slots" aria-label="Party members">
+              <li class="party-slot slot-blue"><b aria-hidden="true">M</b><strong>Mika</strong><small>Ready</small></li>
+              <li class="party-slot slot-yellow"><b aria-hidden="true">J</b><strong>Jules</strong><small>Ready</small></li>
+              <li class="party-slot slot-you" data-ready="false"><b aria-hidden="true">Y</b><strong>You</strong><small>Not ready</small></li>
+              <li class="party-slot slot-open"><b aria-hidden="true">＋</b><strong>Open slot</strong><small>Available</small></li>
+            </ul>
+            <div class="party-actions"></div>
+            <dl hidden></dl>
           </aside>
-          <div class="stage-track" aria-label="Party roles"><article><small>PLAYER 01 / READY</small><strong>Blue switch</strong></article><article><small>PLAYER 02 / READY</small><strong>Yellow bridge</strong></article><article><small>SLOTS 03–04 / OPEN</small><strong>Invite friends</strong></article></div>
-          <p class="live-status" data-live-status aria-live="polite">Application depth: complex. Fictional sample with original geometry.</p>
+          <p class="live-status" data-live-status aria-live="polite"></p>
         </section>
       </main>
     </div>

@@ -1,0 +1,69 @@
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; background: #f1efe6; }
+.poster {
+  --paper: #f1efe6;
+  --ink: #252822;
+  --muted: #505449;
+  --rule: #74796b;
+  --accent: #63744e;
+  --frame: #222824;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.7rem;
+  min-height: 100vh;
+  padding: 3.05rem 4rem 2rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.poster > header { border-top: 5px solid var(--accent); padding-top: 1.15rem; }
+.poster > header span { color: var(--muted); font-size: 19px; font-weight: 650; letter-spacing: .08em; }
+.poster > header h1 { margin: .1em 0 .1em; font: 800 4.25rem/1.12 "Arial Narrow", "PingFang SC", sans-serif; letter-spacing: -.025em; }
+.poster > header p { margin: .1em 0 0; font-size: 24px; color: var(--muted); }
+.poster footer { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0 0; border-top: 1px solid var(--rule); color: var(--muted); font-size: 16px; letter-spacing: .045em; }
+figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; margin: 0; gap: .6rem; }
+figure > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  background: var(--frame);
+  border: 1px solid color-mix(in srgb, var(--rule), transparent 30%);
+}
+figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; line-height: 1.2; }
+figcaption strong { font-size: 25px; }
+figcaption span { color: var(--muted); font-size: 18px; }
+.cover { --paper: #151b29; --ink: #f1f0e7; --muted: #c9d2e9; --rule: #697c9d; --accent: #f5c74f; --frame: #0d1220; padding-inline: 3.2rem; }
+.cover > header h1 { font-size: 5.2rem; line-height: .95; letter-spacing: -.055em; }
+.cover-spread { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, .95fr); gap: 1.25rem; align-items: start; }
+.cover-spread > div { display: grid; gap: .9rem; }
+.cover-spread .cover-main img { height: 31.7rem; }
+.cover-spread > div img { height: 14.25rem; }
+.cover-spread figcaption strong { font-size: 19px; }
+.cover-spread figcaption span { font-size: 16px; }
+.product { --paper: #edf0ec; --ink: #16222a; --muted: #3c515b; --rule: #677e83; --accent: #176b86; --frame: #121e29; }
+.civic { --paper: #eee8dc; --ink: #382a29; --muted: #5c4740; --rule: #897666; --accent: #833848; --frame: #4d4038; }
+.operations { --paper: #222824; --ink: #f4f0e2; --muted: #c4cec4; --rule: #6e8575; --accent: #c9d444; --frame: #141a17; }
+.records { --paper: #e9eced; --ink: #1e303a; --muted: #435c68; --rule: #8399a0; --accent: #43707b; --frame: #172534; }
+.screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 1.3rem 1.65rem; }
+.screens figure img { height: auto; aspect-ratio: 16 / 10; }
+.portrait { --paper: #fff4d8; --ink: #1d2a4d; --muted: #3c5276; --rule: #9e9bbb; --accent: #3455b2; --frame: #1a284c; padding-inline: 3rem; }
+.portrait > header h1 { font-size: 5.3rem; }
+.portrait-spread { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-content: center; gap: 1.35rem; }
+.portrait-spread > div { display: grid; align-content: center; gap: 2.1rem; }
+.portrait-spread > div figure img { height: 350px; }
+.portrait-spread .portrait-detail { max-width: 25rem; }
+.portrait-spread .portrait-detail img { height: 128px; background: #fff8e7; }
+.portrait-spread > figure img { height: 810px; }
+.portrait-spread figcaption { flex-direction: column; }
+.controls { --paper: #eeeade; --ink: #222e31; --muted: #46565b; --rule: #747e7d; --accent: #527368; --frame: #dcd9cd; }
+.states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 1.5rem; }
+.states figure { grid-template-rows: 355px auto; border-top: 2px solid var(--rule); padding-top: 0.7rem; }
+.states figcaption { align-items: start; flex-direction: column; }
+.states figure img { padding: .9rem; }
+.comparison { --paper: #eff0e9; --ink: #1f2944; --muted: #49556b; --rule: #8493a0; --accent: #2d4ba2; --frame: #1b2656; }
+.comparison-grid { align-content: center; }
+.comparison-grid figure img { height: 540px; aspect-ratio: auto; }

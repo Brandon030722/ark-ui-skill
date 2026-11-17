@@ -96,6 +96,26 @@ body:has(.study-picker[open]) { overflow: hidden; }
 .control-lab-iberia-nautical .control-lab-shell { border-radius: clamp(1.2rem, 3vw, 2.6rem) clamp(1.2rem, 3vw, 2.6rem) 0.42rem 0.42rem; }
 .control-lab-iberia-nautical .control-lab-dialog { border-radius: 1.6rem 1.6rem 0.42rem 0.42rem; }
 .faction-control-lab .control-lab-toast { position: static; width: 100%; min-height: 0; margin: 0.65rem 0 0; }
+.faction-control-lab .lab-text-control[data-invalid="true"] {
+  border-color: var(--lab-critical);
+  box-shadow: inset 4px 0 var(--lab-critical);
+}
+.faction-control-lab .lab-primary-action[data-busy="true"] {
+  opacity: 1;
+  cursor: progress;
+}
+.faction-control-lab .lab-primary-action[data-committed="true"] {
+  opacity: 1;
+  cursor: default;
+  color: var(--lab-ink);
+  background: var(--lab-raised);
+  border: 1px solid var(--lab-rule);
+  box-shadow: inset 0 -4px var(--lab-signal);
+}
+.faction-control-lab .lab-primary-action[data-committed="true"]::before {
+  content: "✓";
+  margin-inline-end: 0.45rem;
+}
 .showcase .task-state { display: flex; justify-content: flex-start; min-height: 0; }
 .task-state > span { flex: 0 1 auto; min-width: 0; }
 .task-state[data-committed="true"] > span { font-weight: 750; }

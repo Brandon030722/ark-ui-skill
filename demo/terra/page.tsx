@@ -1426,13 +1426,25 @@ function FactionControlLab({
   const [touched, setTouched] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [lastCommit, setLastCommit] = useState("");
   const [toast, setToast] = useState("");
   const labRef = useRef<HTMLDialogElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const menuRef = useRef<HTMLDetailsElement>(null);
 
   const entryValid = entry.trim().length >= 4;
-  const ready = entryValid && acknowledged && !busy;
+  const draftKey = JSON.stringify([entry.trim(), scope, mode, syncEnabled, acknowledged, rangeValue]);
+  const committed = !busy && lastCommit === draftKey;
+  const ready = entryValid && acknowledged && !busy && !committed;
+  const actionHint = busy
+    ? "正在写入已确认的内容。"
+    : committed
+      ? "当前内容已写入，修改字段后可再次提交。"
+      : !entryValid
+        ? "请在输入区填写至少四个字。"
+        : !acknowledged
+          ? `请先确认：${profile.checkboxLabel}`
+          : "";
   const completion =
     (entryValid ? 30 : 0) +
     (acknowledged ? 30 : 0) +
@@ -1477,6 +1489,7 @@ function FactionControlLab({
   };
 
   const resetLab = () => {
+    if (busy) return;
     setEntry(profile.defaultEntry);
     setScope(profile.selectOptions[0]);
     setMode(profile.radioOptions[1]);
@@ -1484,6 +1497,7 @@ function FactionControlLab({
     setAcknowledged(false);
     setRangeValue(profile.rangeDefault);
     setTouched(false);
+    setLastCommit("");
     setToast("已恢复本阵营控件台默认值。");
     closeMenu();
   };
@@ -1509,6 +1523,7 @@ function FactionControlLab({
   const commitLab = () => {
     setConfirmOpen(false);
     setToast("");
+    setLastCommit(draftKey);
     setBusy(true);
   };
 
@@ -1543,7 +1558,7 @@ function FactionControlLab({
                 <button type="button" onClick={copySummary}>
                   复制当前摘要
                 </button>
-                <button type="button" onClick={resetLab}>
+                <button type="button" onClick={resetLab} disabled={busy}>
                   恢复阵营默认值
                 </button>
                 <button type="button" disabled>
@@ -1588,7 +1603,7 @@ function FactionControlLab({
                 </span>
               </span>
             </div>
-            <div className="lab-text-control">
+            <div className="lab-text-control" data-invalid={touched && !entryValid}>
               <input
                 id={`${idPrefix}-entry`}
                 type="text"
@@ -1755,25 +1770,19 @@ function FactionControlLab({
               className="lab-primary-action"
               disabled={!ready}
               data-busy={busy}
+              data-committed={committed}
+              aria-describedby={actionHint ? `${idPrefix}-action-hint` : undefined}
             >
               {busy ? (
                 <>
                   <i aria-hidden="true" />
                   正在写入…
                 </>
-              ) : (
+              ) : committed ? "已写入" : (
                 profile.commitLabel
               )}
             </button>
-            {!ready ? (
-              <small>
-                {!entryValid
-                  ? "需要有效输入内容。"
-                  : !acknowledged
-                    ? `请先确认：${profile.checkboxLabel}`
-                    : "正在处理当前操作。"}
-              </small>
-            ) : null}
+            {actionHint ? <small id={`${idPrefix}-action-hint`}>{actionHint}</small> : null}
             {toast ? (
               <div className="control-lab-toast" role="status" aria-live="polite">
                 <span>{toast}</span>
