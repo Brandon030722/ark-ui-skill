@@ -45,6 +45,7 @@ const studies = {
     picker: "routes",
     initial: 1,
     commit: ["Approve selected transfer", "Approved"],
+    reserveFloor: 60,
   },
   exa: {
     label: "Read chronology",
@@ -82,10 +83,15 @@ const studies = {
       studio: [["World systems", "A study of believable places built from player decisions."], ["Visual research", "An investigation of light, material and scale across scenes."]],
       careers: [["Design", "Interaction and visual systems."], ["Engineering", "Runtime tools and UI implementation."]],
     },
+    caseStudies: [
+      [["Design question", "How can a player read a settlement before any dialogue?"], ["Method", "Compare the routes, signs and viewpoints in three functional spaces."], ["Output", "A navigable environment with a distinct landmark for each route."]],
+      [["Design question", "How does one scene stay legible when its light changes?"], ["Method", "Compare one material under three lighting conditions at fixed exposure."], ["Output", "An annotated set of before-and-after material and lighting studies."]],
+    ],
   },
 };
 
-const study = studies[root.dataset.family];
+const family = root.dataset.family;
+const study = studies[family];
 const [overview, alternate, last] = navButtons.map((button) => button.dataset.view);
 const track = root.querySelector(".stage-track");
 const lede = root.querySelector(".family-lede");
@@ -102,6 +108,11 @@ selection.className = "record-picker";
 track.replaceChildren(selection);
 selection.setAttribute("role", "group");
 selection.setAttribute("aria-label", study.label);
+const actionNotice = document.createElement("p");
+actionNotice.id = "sample-action-note";
+actionNotice.className = "sample-action-note";
+actionNotice.hidden = true;
+actionGroup.after(actionNotice);
 const section = document.createElement("dl");
 section.className = "study-entries";
 lede.after(section);
@@ -109,6 +120,9 @@ const dialog = document.createElement("dialog");
 dialog.className = "study-confirm";
 dialog.setAttribute("aria-labelledby", "study-confirm-title");
 dialog.innerHTML = '<form method="dialog"><h2 id="study-confirm-title"></h2><p></p><div><button value="cancel" autofocus>Cancel</button><button value="confirm">Confirm</button></div></form>';
+const commitFacts = document.createElement("dl");
+commitFacts.className = "commit-facts";
+dialog.querySelector("p").after(commitFacts);
 root.append(dialog);
 
 let selected = study.initial ?? 0;
@@ -126,14 +140,39 @@ function addDefinition(list, label, value) {
   list.append(row);
 }
 
-const pickerButtons = study.records.map(([name, recordState], index) => {
+const pickerButtons = study.records.map(([name, recordState, ...facts], index) => {
   const button = document.createElement("button");
   button.type = "button";
   const title = document.createElement("strong");
   title.textContent = name;
   const detail = document.createElement("small");
   detail.textContent = recordState;
+  detail.className = "record-status";
   button.append(title, detail);
+  const values = Object.fromEntries(facts);
+  if (family === "ark") {
+    button.dataset.recordState = values.Blocker ? "held" : "ready";
+    const reason = document.createElement("span");
+    reason.className = "record-context";
+    reason.textContent = values.Blocker ?? (index === 0 ? "Primary access" : "Alternate access");
+    button.append(reason);
+  } else if (family === "endfield") {
+    for (const [label, value] of facts.slice(0, 3)) {
+      const metric = document.createElement("span");
+      metric.className = "record-metric";
+      const name = document.createElement("small");
+      name.textContent = label;
+      const reading = document.createElement("b");
+      reading.textContent = value;
+      metric.append(name, reading);
+      button.append(metric);
+    }
+  } else if (family === "exa" || family === "corporate") {
+    const context = document.createElement("span");
+    context.className = "record-context";
+    context.textContent = family === "exa" ? `Day ${values.Day}` : values.Format;
+    button.append(context);
+  }
   button.addEventListener("click", () => {
     const resetReady = Boolean(courseBoard && ready && selected !== index);
     selected = index;
@@ -145,6 +184,19 @@ const pickerButtons = study.records.map(([name, recordState], index) => {
   });
   selection.append(button);
   return button;
+});
+
+selection.addEventListener("keydown", (event) => {
+  const from = pickerButtons.indexOf(event.target);
+  if (from === -1) return;
+  const next = {
+    ArrowLeft: from - 1, ArrowUp: from - 1,
+    ArrowRight: from + 1, ArrowDown: from + 1,
+    Home: 0, End: pickerButtons.length - 1,
+  }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  pickerButtons[Math.max(0, Math.min(next, pickerButtons.length - 1))].focus();
 });
 
 function showView(next, moveFocus = false) {
@@ -160,11 +212,15 @@ function render() {
   const [name, recordState, ...facts] = study.records[selected];
   const recordCommitted = committed.has(selected);
   const showRecords = view === overview || view === study.picker;
+  const inCaseStudy = view === "case-study";
+  const blocker = facts.find(([label]) => label === "Blocker")?.[1];
+  root.dataset.view = view;
   for (const button of navButtons) {
-    if (button.dataset.view === view) button.setAttribute("aria-current", "page");
+    if (button.dataset.view === (inCaseStudy ? overview : view)) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
   if (view === overview) heading.innerHTML = initialTitle;
+  else if (inCaseStudy) heading.textContent = name;
   else heading.textContent = navButtons.find((button) => button.dataset.view === view).lastChild.textContent.trim();
   lede.textContent = view === overview ? intro : view === study.picker ? study.label : "";
   lede.hidden = !lede.textContent;
@@ -173,14 +229,20 @@ function render() {
   section.hidden = showRecords;
   section.replaceChildren();
   if (!section.hidden) {
-    for (const entry of study.sections[view]) addDefinition(section, ...entry);
+    const entries = inCaseStudy ? study.caseStudies[selected] : study.sections[view];
+    for (const entry of entries) addDefinition(section, ...entry);
   }
 
   panelTitle.textContent = name;
   panelState.textContent = recordCommitted ? study.commit[1] : recordState;
   panelList.replaceChildren();
-  for (const [label, value] of facts) {
-    addDefinition(panelList, label, label === "Players" && ready ? "3 of 4" : value);
+  if (family === "endfield") {
+    const reserve = parseInt(Object.fromEntries(facts)["Power reserve"], 10);
+    const margin = reserve - study.reserveFloor;
+    addDefinition(panelList, "Reserve floor", `${study.reserveFloor}%`);
+    addDefinition(panelList, "Reserve margin", `${margin >= 0 ? "+" : ""}${margin} pts`);
+  } else {
+    for (const fact of facts) addDefinition(panelList, ...fact);
   }
   if (courseBoard) {
     const values = Object.fromEntries(facts);
@@ -208,21 +270,33 @@ function render() {
   });
   if (phaseDecor) phaseDecor.dataset.position = String(selected);
   primary.hidden = !showRecords;
-  primary.disabled = Boolean(study.commit && (recordCommitted || facts.some(([label]) => label === "Blocker")));
+  primary.disabled = Boolean(study.commit && (recordCommitted || blocker));
   primary.textContent = root.dataset.family === "popucom" && ready ? "Undo ready" : primaryLabel;
+  actionNotice.hidden = !showRecords || !study.commit;
+  if (!actionNotice.hidden) {
+    actionNotice.dataset.status = recordCommitted ? "complete" : blocker ? "blocked" : "available";
+    actionNotice.textContent = recordCommitted ? `${name} · ${study.commit[1]}` : blocker
+      ? `Blocked: ${blocker}` : `${name} is ready for review.`;
+    primary.setAttribute("aria-describedby", actionNotice.id);
+    primary.setAttribute("aria-haspopup", "dialog");
+  }
   if (courseBoard) primary.setAttribute("aria-pressed", String(ready));
   if (root.dataset.family === "exa" && selected === study.records.length - 1) {
     primary.textContent = "Review first entry";
   }
+  if (family === "corporate") primary.textContent = selected === 2 ? "See open roles" : "Read case study";
   secondary.hidden = view === alternate;
-  secondary.textContent = view === overview ? secondaryLabel : "Back to overview";
+  secondary.textContent = view === overview ? secondaryLabel : inCaseStudy ? "Back to projects" : "Back to overview";
 }
 
 primary.addEventListener("click", () => {
   if (study.commit) {
+    const [name, , ...facts] = study.records[selected];
     dialog.returnValue = "";
     dialog.querySelector("h2").textContent = study.commit[0];
-    dialog.querySelector("p").textContent = study.records[selected][0];
+    dialog.querySelector("p").textContent = name;
+    commitFacts.replaceChildren();
+    for (const fact of facts) addDefinition(commitFacts, ...fact);
     dialog.showModal();
   } else if (root.dataset.family === "popucom") {
     ready = !ready;
@@ -233,7 +307,7 @@ primary.addEventListener("click", () => {
     render();
     status.textContent = `Reading ${study.records[selected][0]}.`;
   } else {
-    showView(selected === 2 ? last : alternate, true);
+    showView(selected === 2 ? last : "case-study", true);
   }
 });
 
@@ -246,7 +320,8 @@ dialog.addEventListener("close", () => {
 });
 
 secondary.addEventListener("click", () => {
-  showView(view !== overview ? overview : root.dataset.family === "corporate" ? last : alternate, true);
+  showView(view !== overview ? overview : family === "corporate" ? last : alternate, true);
+  if (family === "popucom" && view === study.picker) pickerButtons[selected].focus();
 });
 navButtons.forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
 

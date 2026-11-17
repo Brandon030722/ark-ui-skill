@@ -34,6 +34,14 @@ npm run dev
 
 设计迭代参考了 [OJO App UI/UX Best Practices](https://github.com/touchine-ojo/OJO-Design-Skills/tree/3ef911afdc605395a9d74b39eacd0298b70960f9/skills/app-ui-ux-best-practices) 的风格推导、材质反馈和控件状态审计。具体做法见[设计细化方法](references/interface-refinement.md)，更新见 [Changelog](CHANGELOG.md)。
 
+### 主流程里的控件状态
+
+- **ARK / Endfield**：路线封锁原因与调拨数据直接参与选择。确认窗口列出当前路线的检查点、货载或电力余量。
+- **Ex Astris / POPUCOM / Corporate**：档案可按日期浏览，选关会同步地图和就绪状态，项目选择会打开对应的案例正文。五个产品界面的选项均支持方向键移焦，以及空格或回车确认选择。
+- **十二个 Terra 阵营**：每个主决策区显示自己的前置、阈值和任务结果。原生确认窗口使用选中的案卷、路线、装置或交接数据，并按阵营采用对应的边界、形状和动效。
+
+本地预览运行后，可用 `node scripts/verify-control-flows.mjs` 在 1440px 与 390px 验证这 17 条主流程。脚本和宣传图共用 Playwright / Edge 配置。
+
 ## 宣传素材
 
 新版素材来自合并后的浏览器实拍，覆盖四个产品风格、Corporate 和十二个泰拉阵营。控件页展示了实际操作触发的键盘焦点、选中、校验错误、提交前置、确认和写入结果。

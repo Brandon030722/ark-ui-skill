@@ -77,7 +77,6 @@ try {
       await page.getByRole("button", { name: "Ready up", exact: true }).click();
       strict.equal(await page.locator(".slot-you").getAttribute("data-ready"), "true");
       strict.equal(await page.locator(".family-panel .panel-head strong").innerText(), "3 of 4 ready");
-      await take("popucom-ready", page.locator(".family-panel"));
       await take("popucom", page);
       await page.getByRole("button", { name: "Undo ready", exact: true }).click();
       strict.equal(await page.locator(".slot-you").getAttribute("data-ready"), "false");
@@ -89,6 +88,7 @@ try {
       if (id === "endfield") await choices.first().click();
       if (id === "exa") await page.getByRole("button", { name: "Continue journey" }).click();
       await take(id, page);
+      if (id === "endfield") await take("endfield-matrix", page.locator(".stage-track"));
     }
   }
 
@@ -97,6 +97,23 @@ try {
     await page.locator(`main[data-terra-faction="${id}"]`).waitFor();
     await readyForCapture(page);
     await take(id, page);
+    if (id === "lungmen-municipal" || id === "blacksteel-contract") {
+      const mainAction = page.locator(".task-action");
+      const check = page.locator('main input[type="checkbox"]').first();
+      if (id === "blacksteel-contract") {
+        await check.press("Space");
+        strict.equal(await mainAction.isDisabled(), true);
+        await take("terra-blocked", page.locator(".task-readiness"));
+        await check.press("Space");
+      }
+      await mainAction.click();
+      const review = page.locator(".task-review-dialog[open]");
+      await review.waitFor();
+      if (id === "lungmen-municipal") await take("terra-confirm", review);
+      await review.getByRole("button", { name: "确认", exact: true }).click();
+      await page.locator(".task-action[data-committed=true]").waitFor();
+      if (id === "blacksteel-contract") await take("terra-result", page.locator(".task-readiness"));
+    }
     if (id === "lungmen-municipal" || id === "rhine-lab" || id === "blacksteel-contract") {
       await page.locator(".signature-dock-trigger").click();
       await page.locator(".signature-lab-open").click();
@@ -111,10 +128,6 @@ try {
         await entry.fill("莱茵样本复核");
         await entry.press("Tab");
       }
-      if (id === "blacksteel-contract") {
-        strict.equal(await lab.locator(".lab-primary-action").isDisabled(), true);
-        await take("terra-blocked", lab.locator(".lab-action-zone"));
-      }
       const checkbox = lab.locator(".lab-check-control input");
       await checkbox.focus();
       await page.keyboard.press("Space");
@@ -122,7 +135,6 @@ try {
       const confirm = lab.locator(".control-lab-dialog[open]");
       await confirm.waitFor();
       if (id === "lungmen-municipal") {
-        await take("terra-confirm", confirm);
         await page.keyboard.press("Escape");
         await confirm.waitFor({ state: "hidden" });
         await lab.locator(".lab-primary-action").click();
@@ -132,7 +144,6 @@ try {
       const written = lab.locator('.lab-primary-action[data-committed="true"]');
       await written.waitFor();
       strict.equal(await written.isDisabled(), true);
-      if (id === "blacksteel-contract") await take("terra-result", lab.locator(".lab-action-zone"));
       await lab.locator(".lab-range-control").press("End");
       strict.equal(await lab.locator(".lab-primary-action").isEnabled(), true);
       await page.keyboard.press("Escape");
@@ -178,11 +189,11 @@ try {
 
   await exportPoster("07-control-states.png", { width: 1920, height: 1280 }, "controls", "控件状态实拍", "ARK UI · 控件反馈", "从选择到提交，查看每个控件如何反馈当前状态。", `<div class="states">${[
     ["popucom-focus", "键盘焦点", "焦点环与选中边界同时可见"],
-    ["popucom-ready", "选中与就绪", "席位、按钮和队伍人数一起更新"],
+    ["endfield-matrix", "调拨矩阵", "选中行与负载、电力余量并排可见"],
     ["terra-invalid", "输入校验", "保留错误原因与修正入口"],
     ["terra-blocked", "前置限制", "提交旁写明缺少的条件"],
     ["terra-confirm", "可取消确认", "核对内容，返回修改"],
-    ["terra-result", "已写入", "保留结果，修改后才可重新提交"],
+    ["terra-result", "部署已锁定", "主任务就地显示结果，避免重复提交"],
   ].map((item) => figure(item)).join("")}</div>`);
 
   if (process.env.ARK_PROMO_BEFORE) {

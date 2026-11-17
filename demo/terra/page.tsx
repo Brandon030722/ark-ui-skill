@@ -1,5 +1,6 @@
 import type { CSSProperties, FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
+import { TaskAction, TaskReadiness, type TaskReview } from "./task-controls";
 
 type Faction =
   | "lungmen-municipal"
@@ -2367,6 +2368,95 @@ export default function Home() {
   const currentFactionOption =
     factionOptions.find((option) => option.id === faction) ?? factionOptions[0];
   const contract = factionContracts[faction];
+  const taskReviews: Record<Faction, TaskReview> = {
+    "lungmen-municipal": {
+      heading: "签发临时通行令", record: selectedRoute.destination,
+      detail: `${selectedRoute.id} · 让行级别 ${permitPriority}。通行令将加入沿线检查站的队列。`,
+      done: "通行令已签发", result: lungmenResult,
+      checks: [[centralGateVerified, "核验中央门"], [medicalPriority, "保留医疗通行优先"]],
+    },
+    "leithanien-conservatory": {
+      heading: "锁定排练次序", record: selectedMovement.title,
+      detail: `当前速度 ${cadence} BPM。锁定后由舞台监督解除次序。`,
+      done: "排练次序已锁定", result: leithanienResult,
+      checks: [[cueRead, "阅读首席提示"], [centralAisle, "保留中央通道"]],
+    },
+    "kazimierz-broadcast": {
+      heading: "锁定播出状态", record: selectedBroadcast.id,
+      detail: `回放点 ${replayPosition}%。主镜头与阵营叠层将一并锁定。`,
+      done: "播出状态已锁定", result: kazimierzResult,
+      checks: [[midlineVisible, "显示中线分析"], [sideLock, "锁定当前阵营"]],
+    },
+    "rhine-lab": {
+      heading: "批准进入下一观察阶段", record: selectedExperiment.title,
+      detail: `当前观察值 ${observationValue}，允许范围 ${selectedExperiment.range.join("–")}。超出范围须回滚。`,
+      done: "观察阶段已批准", result: rhineResult,
+      checks: [
+        [provenanceConfirmed, "确认样本来源"],
+        [rollbackPrepared, "保留回滚路径"],
+        [observationValue >= selectedExperiment.range[0] && observationValue <= selectedExperiment.range[1],
+          `观察值 ${observationValue} 超出 ${selectedExperiment.range.join("–")}`],
+      ],
+    },
+    "laterano-notarial": {
+      heading: "批准案卷", record: selectedCase.title,
+      detail: `${selectedCase.effective}。例外状态为「${selectedCase.exception}」，将随案卷归档。`,
+      done: "案卷已批准", result: lateranoResult,
+      checks: [[witnessConfirmed, "确认见证材料"], [reversalRead, "阅读撤回规则"],
+        [approvalStage >= 3, `当前为阶段 ${approvalStage}，须到达阶段 3`]],
+    },
+    "siracusa-dossier": {
+      heading: "提交程序裁定", record: selectedProceeding.title,
+      detail: `形成时间差 ${selectedProceeding.difference} 分钟，窗口 ${differenceWindow} 分钟。原始记录将保留。`,
+      done: "裁定已提交", result: siracusaResult,
+      checks: [[recordOriginal, "保留原始记录"], [contextConfirmed, "确认上下文"],
+        [selectedProceeding.difference <= differenceWindow, `时间差 ${selectedProceeding.difference} 分钟超过 ${differenceWindow} 分钟窗口`]],
+    },
+    "kjerag-alpine": {
+      heading: "开放离站窗口", record: selectedAlpineRoute.title,
+      detail: `${selectedAlpineRoute.window} · 能见度 ${selectedAlpineRoute.visibility} km，侧风 ${selectedAlpineRoute.wind} m/s。门限失效时在最近核验点停留。`,
+      done: "离站窗口已开放", result: kjeragResult,
+      checks: [[weatherSourceConfirmed, "确认沿线天气来源"], [suspensionRuleRead, "阅读中止规则"],
+        [selectedAlpineRoute.visibility >= visibilityThreshold, `能见度 ${selectedAlpineRoute.visibility} km 低于 ${visibilityThreshold} km 门限`],
+        [selectedAlpineRoute.wind <= 25, `侧风 ${selectedAlpineRoute.wind} m/s 超过 25 m/s`]],
+    },
+    "iberia-nautical": {
+      heading: "归档航向报告", record: selectedVoyage.title,
+      detail: `${selectedVoyage.update}。偏航 ${selectedVoyage.drift}°，允许 ${driftThreshold}°。`,
+      done: "航向报告已归档", result: iberiaResult,
+      checks: [[watchSourceConfirmed, "确认值守来源"], [hazardRuleRead, "阅读风险规则"],
+        [selectedVoyage.drift <= driftThreshold, `偏航 ${selectedVoyage.drift}° 超过 ${driftThreshold}°`]],
+    },
+    "yan-archival": {
+      heading: "呈报并归档", record: selectedArchivalRecord.title,
+      detail: `接收衙署为${selectedArchivalRecord.receivingOffice}。原记录将保留。`,
+      done: "呈报已归档", result: yanResult,
+      checks: [[originalRecordRetained, "保留原件"], [receivingOfficeConfirmed, "确认接收衙署"],
+        [selectedArchivalRecord.elapsedDays <= reviewWindowDays, `已过 ${selectedArchivalRecord.elapsedDays} 日，超出 ${reviewWindowDays} 日复核期`]],
+    },
+    "penguin-logistics-street": {
+      heading: "确认接力交接", record: selectedDelivery.title,
+      detail: `负载 ${selectedDelivery.load} / ${loadLimit}，交接给${selectedDelivery.nextCourier}后开启下一路段。`,
+      done: "交接已完成", result: penguinResult,
+      checks: [[waybillVerified, "核验交接运单"], [conditionTagsRead, "确认包裹条件"],
+        [selectedDelivery.load <= loadLimit, `负载 ${selectedDelivery.load} 超过上限 ${loadLimit}`]],
+    },
+    "blacksteel-contract": {
+      heading: "锁定条件并部署", record: selectedAssignment.title,
+      detail: `装备就绪度 ${selectedAssignment.readiness}%，门限 ${readinessThreshold}%。确认后开放 ${selectedAssignment.window} 的部署窗口。`,
+      done: "部署条件已锁定", result: blacksteelResult,
+      checks: [[personnelReady, "确认人员名单"], [equipmentSealed, "封存装备"],
+        [selectedAssignment.readiness >= readinessThreshold, `就绪度 ${selectedAssignment.readiness}% 低于 ${readinessThreshold}%`]],
+    },
+    "ursus-student": {
+      heading: "确认安全转移清单", record: "东廊 · 7 人",
+      detail: `将在 ${alertWindow} 分钟窗口内前往门口交接。`,
+      done: "转移清单已确认", result: ursusResult,
+      checks: [[medicalSupplyReady, "核验应急物资"], [corridorVerified, "检查安全通道"],
+        [alertWindow >= 8, `转移窗口为 ${alertWindow} 分钟，至少需要 8 分钟`]],
+    },
+  };
+  const activeTask = taskReviews[faction];
 
   const clearFactionResults = () => {
     setLungmenResult("");
@@ -2750,20 +2840,16 @@ export default function Home() {
                   />
                   <small>普通 · 优先 · 紧急</small>
                 </label>
-                <div className="interaction-proof task-state" data-committed={Boolean(lungmenResult)}>
-                  <span className="is-submit">{lungmenResult ? "已签发" : "等待提交"}</span>
-                </div>
+                <TaskReadiness task={activeTask} className="interaction-proof" />
               </section>
 
               <div className="lm-action-row">
                 <p>
                   签发后，本任务会进入沿线检查站的当前队列。变更路线须重新核验。
                 </p>
-                <button
-                  type="button"
-                  className={lungmenResult ? "is-confirmed" : ""}
-                  disabled={!centralGateVerified || !medicalPriority}
-                  onClick={() =>
+                <TaskAction
+                  task={activeTask}
+                  onCommit={() =>
                     setLungmenResult(
                       `${selectedRoute.id} 临时通行令已签发；让行级别 ${permitPriority}，沿线检查站已同步。`,
                     )
@@ -2771,7 +2857,7 @@ export default function Home() {
                 >
                   签发临时通行令
                   <span aria-hidden="true">↗</span>
-                </button>
+                </TaskAction>
               </div>
               <p className="action-result" aria-live="polite">
                 {lungmenResult}
@@ -3061,20 +3147,16 @@ export default function Home() {
                   />
                   <small>Adagio · Andante · Moderato</small>
                 </label>
-                <div className="interaction-proof task-state" data-committed={Boolean(leithanienResult)}>
-                  <span className="is-submit">{leithanienResult ? "次序锁定" : "等待终止式"}</span>
-                </div>
+                <TaskReadiness task={activeTask} className="interaction-proof" />
               </section>
 
               <div className="lt-action-row">
                 <p>
                   确认后，本段将锁定为当前排练次序；下一次调整需由舞台监督解除。
                 </p>
-                <button
-                  type="button"
-                  className={leithanienResult ? "is-confirmed" : ""}
-                  disabled={!cueRead || !centralAisle}
-                  onClick={() =>
+                <TaskAction
+                  task={activeTask}
+                  onCommit={() =>
                     setLeithanienResult(
                       `${selectedMovement.title} 已按 ${cadence} BPM 确认为当前排练次序。`,
                     )
@@ -3082,7 +3164,7 @@ export default function Home() {
                 >
                   确认排练次序
                   <span aria-hidden="true">◆</span>
-                </button>
+                </TaskAction>
               </div>
               <p className="lt-result" aria-live="polite">
                 {leithanienResult}
@@ -3305,9 +3387,7 @@ export default function Home() {
                   />
                   <small>开局 · 争夺 · 当前</small>
                 </label>
-                <div className="interaction-proof task-state" data-committed={Boolean(kazimierzResult)}>
-                  <span className="is-submit">{kazimierzResult ? "比分板锁定" : "等待播出"}</span>
-                </div>
+                <TaskReadiness task={activeTask} className="interaction-proof" />
               </section>
 
               <div
@@ -3327,11 +3407,9 @@ export default function Home() {
                 <p>
                   确认后，主镜、阵营叠层和当前回放点将作为同一播出状态锁定。
                 </p>
-                <button
-                  type="button"
-                  className={kazimierzResult ? "is-confirmed" : ""}
-                  disabled={!midlineVisible || !sideLock}
-                  onClick={() =>
+                <TaskAction
+                  task={activeTask}
+                  onCommit={() =>
                     setKazimierzResult(
                       `${selectedBroadcast.id} 已在 ${replayPosition}% 回放点锁定播出状态。`,
                     )
@@ -3339,7 +3417,7 @@ export default function Home() {
                 >
                   锁定当前播出
                   <span aria-hidden="true">▶</span>
-                </button>
+                </TaskAction>
               </div>
               <p className="kz-result" aria-live="polite">
                 {kazimierzResult}
@@ -3550,24 +3628,15 @@ export default function Home() {
                 <small>50 · 允许区间 · 100</small>
               </label>
 
-              <div className="rl-interaction-proof task-state" data-committed={Boolean(rhineResult)}>
-                <span className="is-submit">{rhineResult ? "批准门锁定" : "等待审阅"}</span>
-              </div>
+              <TaskReadiness task={activeTask} className="rl-interaction-proof" />
 
               <div className="rl-decision">
                 <p>
                   批准后进入下一观察段；若观察值离开允许范围，须回到当前阶段。
                 </p>
-                <button
-                  type="button"
-                  className={rhineResult ? "is-confirmed" : ""}
-                  disabled={
-                    !provenanceConfirmed ||
-                    !rollbackPrepared ||
-                    observationValue < selectedExperiment.range[0] ||
-                    observationValue > selectedExperiment.range[1]
-                  }
-                  onClick={() =>
+                <TaskAction
+                  task={activeTask}
+                  onCommit={() =>
                     setRhineResult(
                       `${selectedExperiment.title} 已批准进入下一观察段，回滚条件已保留。`,
                     )
@@ -3575,7 +3644,7 @@ export default function Home() {
                 >
                   批准观察阶段
                   <span aria-hidden="true">→</span>
-                </button>
+                </TaskAction>
               </div>
               <p className="rl-result" aria-live="polite">
                 {rhineResult}
@@ -3801,22 +3870,16 @@ export default function Home() {
                   />
                   <small>登记 · 见证 · 复核 · 批准</small>
                 </label>
-                <div className="la-interaction-proof task-state" data-committed={Boolean(lateranoResult)}>
-                  <span className="is-submit">{lateranoResult ? "批准环闭合" : "等待批准"}</span>
-                </div>
+                <TaskReadiness task={activeTask} className="la-interaction-proof" />
               </section>
 
               <footer className="la-decision">
                 <p>
                   确认后按所示时间生效；若存在例外，例外状态会随案卷共同归档。
                 </p>
-                <button
-                  type="button"
-                  className={lateranoResult ? "is-confirmed" : ""}
-                  disabled={
-                    !witnessConfirmed || !reversalRead || approvalStage < 3
-                  }
-                  onClick={() =>
+                <TaskAction
+                  task={activeTask}
+                  onCommit={() =>
                     setLateranoResult(
                       `${selectedCase.title} 已确认批准，${selectedCase.effective}。`,
                     )
@@ -3824,7 +3887,7 @@ export default function Home() {
                 >
                   确认案卷批准
                   <span aria-hidden="true">◎</span>
-                </button>
+                </TaskAction>
               </footer>
               <p className="la-result" aria-live="polite">
                 {lateranoResult}
@@ -3991,24 +4054,16 @@ export default function Home() {
                   />
                   <small>06 · 程序容差 · 30 分</small>
                 </label>
-                <div className="sr-interaction-proof task-state" data-committed={Boolean(siracusaResult)}>
-                  <span className="is-submit">{siracusaResult ? "裁定带闭合" : "等待程序裁定"}</span>
-                </div>
+                <TaskReadiness task={activeTask} className="sr-interaction-proof" />
               </section>
 
               <footer className="sr-ruling-band">
                 <p>
                   当前窗口只判断证据关系是否足以继续复核，不对未证实陈述作事实认定。
                 </p>
-                <button
-                  type="button"
-                  className={siracusaResult ? "is-confirmed" : ""}
-                  disabled={
-                    !recordOriginal ||
-                    !contextConfirmed ||
-                    selectedProceeding.difference > differenceWindow
-                  }
-                  onClick={() =>
+                <TaskAction
+                  task={activeTask}
+                  onCommit={() =>
                     setSiracusaResult(
                       `${selectedProceeding.title} 已进入程序复核，原始记录继续保留。`,
                     )
@@ -4016,7 +4071,7 @@ export default function Home() {
                 >
                   提交程序裁定
                   <span aria-hidden="true">↘</span>
-                </button>
+                </TaskAction>
               </footer>
               <p className="sr-result" aria-live="polite">
                 {siracusaResult}
@@ -4196,22 +4251,13 @@ export default function Home() {
                 <small>02 · 沿线门限 · 08 km</small>
               </label>
 
-              <div className="kj-interaction-proof task-state" data-committed={Boolean(kjeragResult)}>
-                <span className="is-submit">{kjeragResult ? "路线门展开" : "等待离站确认"}</span>
-              </div>
+              <TaskReadiness task={activeTask} className="kj-interaction-proof" />
 
               <footer className="kj-departure-decision">
                 <p>离站后如任一沿线门限失效，应在最近核验点中止继续上升。</p>
-                <button
-                  type="button"
-                  className={kjeragResult ? "is-confirmed" : ""}
-                  disabled={
-                    !weatherSourceConfirmed ||
-                    !suspensionRuleRead ||
-                    selectedAlpineRoute.visibility < visibilityThreshold ||
-                    selectedAlpineRoute.wind > 25
-                  }
-                  onClick={() =>
+                <TaskAction
+                  task={activeTask}
+                  onCommit={() =>
                     setKjeragResult(
                       `${selectedAlpineRoute.id} 已开放 ${selectedAlpineRoute.window} 离站窗口。`,
                     )
@@ -4219,7 +4265,7 @@ export default function Home() {
                 >
                   开放离站窗口
                   <span aria-hidden="true">╱</span>
-                </button>
+                </TaskAction>
               </footer>
               <p className="kj-result" aria-live="polite">
                 {kjeragResult}
@@ -4413,17 +4459,10 @@ export default function Home() {
                   />
                   <small>02 · 报告阈值 · 08°</small>
                 </label>
-                <div className="ib-interaction-proof task-state" data-committed={Boolean(iberiaResult)}>
-                  <span className="is-submit">{iberiaResult ? "航线归档完成" : "等待确认"}</span>
-                </div>
-                <button
-                  type="button"
-                  disabled={
-                    !watchSourceConfirmed ||
-                    !hazardRuleRead ||
-                    selectedVoyage.drift > driftThreshold
-                  }
-                  onClick={() =>
+                <TaskReadiness task={activeTask} className="ib-interaction-proof" />
+                <TaskAction
+                  task={activeTask}
+                  onCommit={() =>
                     setIberiaResult(
                       `${selectedVoyage.title} 已按 ${selectedVoyage.update} 的值守记录归档。`,
                     )
@@ -4431,7 +4470,7 @@ export default function Home() {
                 >
                   确认航向报告
                   <span aria-hidden="true">◉</span>
-                </button>
+                </TaskAction>
                 <p aria-live="polite">{iberiaResult}</p>
               </aside>
             </section>
@@ -4595,9 +4634,7 @@ export default function Home() {
                     已流转 {selectedArchivalRecord.elapsedDays} 日 · 上限 10 日
                   </small>
                 </label>
-                <div className="yn-interaction-proof task-state" data-committed={Boolean(yanResult)}>
-                  <span className="is-submit">{yanResult ? "呈报已归档" : "等待呈报"}</span>
-                </div>
+                <TaskReadiness task={activeTask} className="yn-interaction-proof" />
               </section>
 
               <footer className="yn-petition-fold">
@@ -4607,14 +4644,9 @@ export default function Home() {
                     呈报后保留原记录；超过复核期限或接收状态变化时，退回当前案牍重新核对。
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled={
-                    !originalRecordRetained ||
-                    !receivingOfficeConfirmed ||
-                    selectedArchivalRecord.elapsedDays > reviewWindowDays
-                  }
-                  onClick={() =>
+                <TaskAction
+                  task={activeTask}
+                  onCommit={() =>
                     setYanResult(
                       `${selectedArchivalRecord.title} 已呈报 ${selectedArchivalRecord.receivingOffice}，原件仍保留。`,
                     )
@@ -4622,7 +4654,7 @@ export default function Home() {
                 >
                   呈报并归档
                   <span aria-hidden="true">印</span>
-                </button>
+                </TaskAction>
               </footer>
               <p className="yn-result" aria-live="polite">
                 {yanResult}
@@ -4808,17 +4840,10 @@ export default function Home() {
                 当前装载 {selectedDelivery.load} · 不得高于本段上限
               </small>
             </label>
-            <div className="pg-interaction-proof task-state" data-committed={Boolean(penguinResult)}>
-              <span className="is-submit">{penguinResult ? "纸白交接带已闭合" : "等待交接"}</span>
-            </div>
-            <button
-              type="button"
-              disabled={
-                !waybillVerified ||
-                !conditionTagsRead ||
-                selectedDelivery.load > loadLimit
-              }
-              onClick={() =>
+            <TaskReadiness task={activeTask} className="pg-interaction-proof" />
+            <TaskAction
+              task={activeTask}
+              onCommit={() =>
                 setPenguinResult(
                   `${selectedDelivery.title} 已交给${selectedDelivery.nextCourier}，下一路段已开放。`,
                 )
@@ -4826,7 +4851,7 @@ export default function Home() {
             >
               交给下一接力
               <span aria-hidden="true">→</span>
-            </button>
+            </TaskAction>
             <p aria-live="polite">{penguinResult}</p>
           </section>
         </section>
@@ -5016,17 +5041,10 @@ export default function Home() {
                 当前就绪 {selectedAssignment.readiness}% · 最高门限 90%
               </small>
             </label>
-            <div className="bs-interaction-proof task-state" data-committed={Boolean(blacksteelResult)}>
-              <span className="is-submit">{blacksteelResult ? "合约边已闭合" : "等待释放"}</span>
-            </div>
-            <button
-              type="button"
-              disabled={
-                !personnelReady ||
-                !equipmentSealed ||
-                selectedAssignment.readiness < readinessThreshold
-              }
-              onClick={() =>
+            <TaskReadiness task={activeTask} className="bs-interaction-proof" />
+            <TaskAction
+              task={activeTask}
+              onCommit={() =>
                 setBlacksteelResult(
                   `${selectedAssignment.title} 已通过就绪锁，部署窗口 ${selectedAssignment.window} 已开放。`,
                 )
@@ -5034,7 +5052,7 @@ export default function Home() {
             >
               锁定条件并部署
               <span aria-hidden="true">⌄</span>
-            </button>
+            </TaskAction>
             <p aria-live="polite">{blacksteelResult}</p>
           </section>
         </section>
@@ -5204,15 +5222,10 @@ export default function Home() {
                 />
                 <small>低于 8 分钟时停止本轮转移</small>
               </label>
-              <div className="us-interaction-proof task-state" data-committed={Boolean(ursusResult)}>
-                <span className="is-submit">{ursusResult ? "转移记录已闭合" : "等待核验"}</span>
-              </div>
-              <button
-                type="button"
-                disabled={
-                  !medicalSupplyReady || !corridorVerified || alertWindow < 8
-                }
-                onClick={() =>
+              <TaskReadiness task={activeTask} className="us-interaction-proof" />
+              <TaskAction
+                task={activeTask}
+                onCommit={() =>
                   setUrsusResult(
                     `东廊转移清单已确认，07 人将在 ${alertWindow} 分钟窗口内前往门口交接。`,
                   )
@@ -5220,7 +5233,7 @@ export default function Home() {
               >
                 确认安全转移清单
                 <span aria-hidden="true">✓</span>
-              </button>
+              </TaskAction>
               <p aria-live="polite">{ursusResult}</p>
             </section>
           </div>
