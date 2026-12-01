@@ -34,7 +34,10 @@
   border-radius: var(--picker-radius);
   border-inline-start: 4px solid var(--picker-signal);
   backdrop-filter: none;
+  touch-action: manipulation;
+  transition: background-color 180ms ease, translate 110ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
+.faction-flyout .flyout-trigger:active { translate: 0 1px; }
 
 .flyout-trigger > i { color: var(--picker-signal); }
 .flyout-current b { letter-spacing: 0.03em; }
@@ -58,6 +61,19 @@
 
 .faction-flyout .study-picker[open] { display: block; }
 .study-picker::backdrop { background: rgb(12 15 18 / 57%); }
+@media (prefers-reduced-motion: no-preference) {
+  .faction-flyout .study-picker[open] { animation: study-picker-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .faction-flyout .study-picker[open]::backdrop { animation: study-picker-backdrop 160ms ease-out both; }
+}
+@keyframes study-picker-in {
+  from { opacity: 0; translate: 0 -8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes study-picker-backdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.study-picker button { touch-action: manipulation; }
 body:has(.study-picker[open]) { overflow: hidden; }
 .study-picker .switcher-header > a { color: #bdcbd1; font-size: 0.85rem; }
 .study-picker .switcher-header > button { min-height: 2.75rem; font-size: 0.84rem; }

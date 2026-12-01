@@ -125,6 +125,20 @@ commitFacts.className = "commit-facts";
 dialog.querySelector("p").after(commitFacts);
 root.append(dialog);
 
+const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+
+function pulseSettle(element, shiftX = 0, shiftY = 4) {
+  if (!element || motionQuery.matches || typeof element.animate !== "function") return;
+  element.getAnimations().forEach((animation) => animation.cancel());
+  element.animate(
+    [
+      { opacity: 0.72, transform: `translate(${shiftX}px, ${shiftY}px)` },
+      { opacity: 1, transform: "translate(0, 0)" },
+    ],
+    { duration: 190, easing: "cubic-bezier(0.2, 0.9, 0.2, 1)" },
+  );
+}
+
 let selected = study.initial ?? 0;
 let view = overview;
 const committed = new Set();
@@ -174,10 +188,12 @@ const pickerButtons = study.records.map(([name, recordState, ...facts], index) =
     button.append(context);
   }
   button.addEventListener("click", () => {
-    const resetReady = Boolean(courseBoard && ready && selected !== index);
+    const changed = selected !== index;
+    const resetReady = Boolean(courseBoard && ready && changed);
     selected = index;
     if (resetReady) ready = false;
     render();
+    if (changed) pulseSettle(courseBoard ?? panel, family === "ark" ? 4 : 0, family === "ark" ? 0 : 4);
     status.textContent = resetReady
       ? `Selected ${name}. Your ready status was cleared.`
       : `Selected ${name}.`;
@@ -312,9 +328,13 @@ primary.addEventListener("click", () => {
 });
 
 dialog.addEventListener("close", () => {
-  if (dialog.returnValue !== "confirm") return;
+  if (dialog.returnValue !== "confirm") {
+    if (!primary.hidden && !primary.disabled) primary.focus();
+    return;
+  }
   committed.add(selected);
   render();
+  pulseSettle(panel, 0, 4);
   pickerButtons[selected].focus();
   status.textContent = `${study.records[selected][0]} · ${study.commit[1]}.`;
 });

@@ -187,7 +187,23 @@ for (const record of records.filter(({ ext }) => ext === ".html")) {
 }
 
 const css = records.filter(({ ext }) => ext === ".css").map(({ text }) => text).join("\n");
+const js = records.filter(({ ext }) => [".js", ".mjs", ".jsx", ".ts", ".tsx"].includes(ext)).map(({ text }) => text).join("\n");
 const source = records.map(({ text }) => text).join("\n");
+
+function extractKeyframesBlocks(stylesheet) {
+  const blocks = [];
+  for (const match of stylesheet.matchAll(/@keyframes\s+([\w-]+)\s*\{/g)) {
+    let depth = 1;
+    let index = match.index + match[0].length;
+    while (index < stylesheet.length && depth > 0) {
+      if (stylesheet[index] === "{") depth += 1;
+      else if (stylesheet[index] === "}") depth -= 1;
+      index += 1;
+    }
+    blocks.push({ name: match[1], body: stylesheet.slice(match.index + match[0].length, index - 1) });
+  }
+  return blocks;
+}
 const declaredDepths = new Set(
   records
     .filter(({ ext }) => ext === ".html")
@@ -211,6 +227,18 @@ if (css) {
   }
   if (hasAnimation && !/prefers-reduced-motion\s*:\s*no-preference/.test(css)) {
     add("warning", "motion-gate", "Animation found without a prefers-reduced-motion: no-preference gate.");
+  }
+  const nonCompositedKeyframes = extractKeyframesBlocks(css)
+    .filter(({ body }) => /\b(?:box-shadow|width|height|top|left|right|bottom|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|border-width|filter)\s*:/i.test(body))
+    .map(({ name }) => name);
+  if (nonCompositedKeyframes.length > 0) {
+    add("warning", "composited-motion", `Keyframes animate paint or layout properties (${nonCompositedKeyframes.join(", ")}); prefer transform/translate/scale and opacity.`);
+  }
+  if (/\btransition\s*:\s*all\b/i.test(css)) {
+    add("warning", "transition-all", "Found transition: all; list explicit properties to keep interaction transitions fast.");
+  }
+  if (/\bvoid\s+[\w$.]+\.offset(?:Width|Height|Top|Left)\b/.test(js)) {
+    add("warning", "forced-reflow", "Found forced synchronous reflow (void *.offsetWidth/Height); restart animations via requestAnimationFrame or Web Animations API.");
   }
   if (!/@media\s*\([^)]*max-width/i.test(css)) {
     add("warning", "responsive", "No max-width responsive breakpoint found.");

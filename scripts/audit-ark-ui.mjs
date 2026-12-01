@@ -25,7 +25,29 @@ const records = await Promise.all(files.map(async (file) => ({ file, text: await
 const all = records.map((record) => record.text).join('\n');
 const html = records.filter((record) => extname(record.file) === '.html').map((record) => record.text).join('\n');
 const css = records.filter((record) => extname(record.file) === '.css').map((record) => record.text).join('\n');
-const js = records.filter((record) => ['.js', '.mjs'].includes(extname(record.file))).map((record) => record.text).join('\n');
+const js = records.filter((record) => ['.js', '.mjs', '.jsx', '.ts', '.tsx'].includes(extname(record.file))).map((record) => record.text).join('\n');
+
+function extractKeyframesBlocks(stylesheet) {
+  const blocks = [];
+  const matcher = /@keyframes\s+([\w-]+)\s*\{/g;
+  for (const match of stylesheet.matchAll(matcher)) {
+    let depth = 1;
+    let index = match.index + match[0].length;
+    while (index < stylesheet.length && depth > 0) {
+      if (stylesheet[index] === '{') depth += 1;
+      else if (stylesheet[index] === '}') depth -= 1;
+      index += 1;
+    }
+    blocks.push({ name: match[1], body: stylesheet.slice(match.index + match[0].length, index - 1) });
+  }
+  return blocks;
+}
+
+const nonCompositedKeyframes = extractKeyframesBlocks(css)
+  .filter(({ body }) => /\b(?:box-shadow|width|height|top|left|right|bottom|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|border-width|filter)\s*:/i.test(body))
+  .map(({ name }) => name);
+const hasTransitionAll = /\btransition\s*:\s*all\b/i.test(css);
+const hasForcedReflow = /\bvoid\s+[\w$.]+\.offset(?:Width|Height|Top|Left)\b/.test(js);
 
 const errors = [];
 const warnings = [];
@@ -99,6 +121,15 @@ check(!/(?:scanline|glitch|random-hex|matrix-rain)/i.test(all),
 check((all.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).length < 180,
   'Literal color count is restrained.',
   'Many literal colors were found; consolidate them into family and semantic tokens.');
+check(nonCompositedKeyframes.length === 0,
+  'Keyframe animations stay on compositor-friendly properties.',
+  `Keyframes animate paint or layout properties (${nonCompositedKeyframes.join(', ')}); prefer transform/translate/scale and opacity.`);
+check(!hasTransitionAll,
+  'CSS avoids broad transition: all declarations.',
+  'Found transition: all; list explicit properties to avoid unintended repaints.');
+check(!hasForcedReflow,
+  'JavaScript avoids forced synchronous reflow animation restarts.',
+  'Found forced synchronous reflow (void *.offsetWidth/Height); restart animations via requestAnimationFrame or Web Animations API.');
 
 const report = { root, files: files.length, errors, warnings, passes };
 console.log(JSON.stringify(report, null, 2));

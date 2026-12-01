@@ -93,6 +93,7 @@
   border-radius: 25%;
   background: var(--plaza-paper);
   box-shadow: 3px 4px 0 var(--course-hue);
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
 }
 .course-path li > i::before { content: ""; width: 43%; aspect-ratio: 1; border: 2px solid var(--course-hue); border-radius: 50%; background: var(--course-piece); }
 .course-path li:nth-child(2) > i { background: var(--course-piece); border-radius: 34%; }
@@ -123,8 +124,9 @@
   border-radius: 1.05rem;
   background: #e5ecff;
   overflow-wrap: anywhere;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
 }
-.party-slot > b { display: grid; width: 2.3rem; aspect-ratio: 1; place-items: center; border-radius: 42%; color: white; background: var(--plaza-blue); }
+.party-slot > b { display: grid; width: 2.3rem; aspect-ratio: 1; place-items: center; border-radius: 42%; color: white; background: var(--plaza-blue); transition: background-color 180ms ease-out, scale 160ms var(--family-ease); }
 .party-slot > strong { font-size: .93rem; }
 .party-slot > small { color: var(--plaza-muted); font-size: .8rem; }
 .slot-yellow { background: #fff1be; }
@@ -150,7 +152,7 @@
   background: #fffaf0;
   color: var(--plaza-navy);
   box-shadow: 0 4px 0 var(--plaza-line);
-  transition: translate 120ms cubic-bezier(.2,.7,.4,1), box-shadow 120ms ease-out, background-color 150ms ease-out;
+  transition: translate 110ms cubic-bezier(.22, 1.15, .36, 1), background-color 150ms ease-out;
   transform: none;
 }
 [data-family="popucom"] .record-picker button {

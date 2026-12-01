@@ -13,6 +13,8 @@
   --stage-min: 29rem;
   --font-ui: "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
   --font-display: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --motion-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --motion-press: 110ms;
 }
 
 [data-terra-faction="lungmen-municipal"] {
@@ -496,6 +498,7 @@ h2 {
   aspect-ratio: 1;
   border: 1px solid var(--rule);
   transform: scale(var(--instrument-scale));
+  contain: layout paint;
 }
 
 .instrument::before,
@@ -549,6 +552,15 @@ h2 {
   width: 0.7rem;
   height: 0.7rem;
   background: var(--signal);
+}
+
+.instrument-point::after {
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
 }
 
 .element-profile {
@@ -778,45 +790,49 @@ footer {
 
 @media (prefers-reduced-motion: no-preference) {
   .motion-ready .topbar {
-    animation: terra-shell-wipe 640ms cubic-bezier(0.2, 0.8, 0.22, 1) both;
+    animation: terra-shell-wipe 560ms var(--motion-ease) both;
   }
 
   .motion-ready .stage-copy > * {
-    animation: terra-copy-rise 560ms cubic-bezier(0.2, 0.8, 0.22, 1) both;
+    animation: terra-copy-rise 500ms var(--motion-ease) both;
   }
 
   .motion-ready .stage-copy > :nth-child(2) {
-    animation-delay: 70ms;
+    animation-delay: 60ms;
   }
 
   .motion-ready .stage-copy > :nth-child(3) {
-    animation-delay: 130ms;
+    animation-delay: 115ms;
   }
 
   .motion-ready .stage-copy > :nth-child(n + 4) {
-    animation-delay: 190ms;
+    animation-delay: 165ms;
   }
 
   .motion-ready .instrument {
-    animation: terra-instrument-reveal 760ms 180ms cubic-bezier(0.2, 0.8, 0.22, 1) both;
+    animation: terra-instrument-reveal 680ms 150ms var(--motion-ease) both;
   }
 
   .motion-ready .secondary-profile {
-    animation: terra-copy-rise 520ms 420ms cubic-bezier(0.2, 0.8, 0.22, 1) both;
+    animation: terra-copy-rise 480ms 320ms var(--motion-ease) both;
   }
 
   .motion-ready .workbench > * {
-    animation: terra-workbench-reveal 680ms 260ms ease both;
+    animation: terra-workbench-reveal 600ms 220ms var(--motion-ease) both;
   }
 
   .motion-ready .workbench > :nth-child(2) {
-    animation-delay: 350ms;
+    animation-delay: 300ms;
   }
 
   .primary-action,
   .instrument,
   .identity-mark {
-    transition: color 180ms ease, background 180ms ease, transform 280ms ease, box-shadow 260ms ease;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 240ms var(--motion-ease);
   }
 
   .primary-action {
@@ -833,14 +849,11 @@ footer {
     opacity: 0;
     transform: scaleX(0);
     transform-origin: left center;
+    pointer-events: none;
   }
 
   .primary-action.is-committing::after {
-    animation: terra-commit-sweep 620ms cubic-bezier(0.2, 0.8, 0.22, 1);
-  }
-
-  .primary-action:active {
-    transform: translateX(0.2rem);
+    animation: terra-commit-sweep 580ms var(--motion-ease);
   }
 
   .action-status {
@@ -849,15 +862,20 @@ footer {
   }
 
   .action-status.is-visible {
-    animation: terra-status-arrive 380ms 180ms ease both;
+    animation: terra-status-arrive 320ms 120ms var(--motion-ease) both;
   }
 
   [data-terra-faction="rhine-lab"] .instrument-point {
     animation: terra-point-breathe 2.2s ease-in-out infinite;
   }
 
+  [data-terra-faction="rhine-lab"] .instrument-point::after {
+    animation: terra-point-ring 2.2s ease-out infinite;
+  }
+
   [data-terra-faction="lungmen-municipal"] .instrument::after {
-    animation: terra-gate-rule 2.2s ease-in-out infinite;
+    transform-origin: left center;
+    animation: terra-gate-rule 2.2s var(--motion-ease) infinite;
   }
 
   [data-terra-faction="kazimierz-broadcast"] .instrument-index {
@@ -892,6 +910,17 @@ footer {
 
   [data-terra-faction="ursus-student"] .instrument-index {
     animation: terra-document-alert 2.2s ease-in-out infinite;
+  }
+
+  [data-page-hidden="true"] .instrument *,
+  [data-page-hidden="true"] .instrument::before,
+  [data-page-hidden="true"] .instrument::after,
+  [data-page-hidden="true"] .instrument-point::after,
+  [data-terra-depth="minimal"] .instrument *,
+  [data-terra-depth="minimal"] .instrument::before,
+  [data-terra-depth="minimal"] .instrument::after,
+  [data-terra-depth="minimal"] .instrument-point::after {
+    animation-play-state: paused;
   }
 }
 
@@ -962,18 +991,29 @@ footer {
 
 @keyframes terra-point-breathe {
   50% {
-    transform: scale(1.55);
-    box-shadow: 0 0 0 0.65rem color-mix(in srgb, var(--signal), transparent 82%);
+    transform: scale(1.4);
+  }
+}
+
+@keyframes terra-point-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  75%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
   }
 }
 
 @keyframes terra-gate-rule {
   0%,
   100% {
-    clip-path: inset(0 72% 0 0);
+    transform: rotate(-24deg) scaleX(0.28);
   }
   50% {
-    clip-path: inset(0);
+    transform: rotate(-24deg) scaleX(1);
   }
 }
 
@@ -1042,10 +1082,10 @@ footer {
 @keyframes terra-document-alert {
   0%,
   100% {
-    color: color-mix(in srgb, var(--signal), transparent 24%);
+    opacity: 0.62;
   }
   50% {
-    color: var(--signal);
+    opacity: 1;
   }
 }
 
@@ -1170,16 +1210,24 @@ footer {
   --control-boundary: -3px 3px 0 var(--rule), inset 0.4rem 0 var(--signal);
 }
 
+[data-terra-faction="lungmen-municipal"],
+[data-terra-faction="kazimierz-broadcast"],
+[data-terra-faction="penguin-logistics-street"],
+[data-terra-faction="blacksteel-contract"],
+[data-terra-faction="ursus-student"] {
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .primary-action {
   border-radius: var(--control-radius, 0);
   clip-path: var(--control-clip, none);
   box-shadow: var(--control-boundary, inset 0.35rem 0 var(--signal));
+  touch-action: manipulation;
   transition:
     color 180ms ease,
-    background-color 220ms ease,
-    translate 160ms ease,
-    scale 160ms ease,
-    box-shadow 220ms ease;
+    background-color 200ms ease,
+    translate var(--motion-press) var(--motion-ease),
+    scale var(--motion-press) var(--motion-ease);
 }
 
 .primary-action:active,
@@ -1254,17 +1302,20 @@ footer {
   border: 1px solid var(--rule);
   padding: 0.55rem;
   cursor: pointer;
+  touch-action: manipulation;
   font-size: 0.68rem;
   transition:
-    translate 160ms ease,
+    translate var(--motion-press) var(--motion-ease),
     background-color 180ms ease,
     border-color 180ms ease;
 }
 
-.starter-check:hover {
-  translate: var(--control-hover-x, 0) var(--control-hover-y, -1px);
-  border-color: var(--signal-ink);
-  background: color-mix(in srgb, var(--signal) 14%, var(--field));
+@media (hover: hover) and (pointer: fine) {
+  .starter-check:hover {
+    translate: var(--control-hover-x, 0) var(--control-hover-y, -1px);
+    border-color: var(--signal-ink);
+    background: color-mix(in srgb, var(--signal) 14%, var(--field));
+  }
 }
 
 .starter-check input {
@@ -1431,13 +1482,13 @@ footer {
   color: var(--ink);
   background: color-mix(in srgb, var(--field) 82%, var(--surface));
   cursor: pointer;
+  touch-action: manipulation;
   font: inherit;
   transition:
-    translate 160ms ease,
-    scale 160ms ease,
+    translate var(--motion-press) var(--motion-ease),
+    scale var(--motion-press) var(--motion-ease),
     border-color 180ms ease,
-    background-color 180ms ease,
-    box-shadow 180ms ease;
+    background-color 180ms ease;
 }
 
 .signature-option {
@@ -1464,11 +1515,13 @@ footer {
   white-space: nowrap;
 }
 
-.signature-option:hover,
-.signature-stepper button:hover,
-.signature-latch:hover {
-  border-color: var(--signal-ink);
-  background: color-mix(in srgb, var(--signal) 15%, var(--field));
+@media (hover: hover) and (pointer: fine) {
+  .signature-option:hover,
+  .signature-stepper button:hover,
+  .signature-latch:hover {
+    border-color: var(--signal-ink);
+    background: color-mix(in srgb, var(--signal) 15%, var(--field));
+  }
 }
 
 .signature-option:focus-visible,

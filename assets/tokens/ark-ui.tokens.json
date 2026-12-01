@@ -111,9 +111,55 @@
     "topbarDesktop": "72px"
   },
   "motion": {
-    "direct": "240ms",
-    "reveal": "650ms",
-    "attention": "1800ms",
-    "ease": "cubic-bezier(.22,.8,.2,1)"
+    "press": "110ms",
+    "direct": "200ms",
+    "settle": "320ms",
+    "reveal": "600ms",
+    "attention": "2000ms",
+    "ease": "cubic-bezier(0.2, 0.9, 0.2, 1)",
+    "families": {
+      "ark": {
+        "ease": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "direct": "180ms",
+        "reveal": "560ms",
+        "pressX": "2px",
+        "pressY": "0px"
+      },
+      "endfield": {
+        "ease": "cubic-bezier(0.2, 0.9, 0.2, 1)",
+        "direct": "200ms",
+        "reveal": "600ms",
+        "pressX": "0px",
+        "pressY": "2px"
+      },
+      "exa": {
+        "ease": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        "direct": "240ms",
+        "reveal": "680ms",
+        "pressX": "0px",
+        "pressY": "0px",
+        "pressScale": "0.985"
+      },
+      "popucom": {
+        "ease": "cubic-bezier(0.22, 1.15, 0.36, 1)",
+        "direct": "150ms",
+        "reveal": "480ms",
+        "pressX": "0px",
+        "pressY": "3px"
+      },
+      "corporate": {
+        "ease": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+        "direct": "200ms",
+        "reveal": "540ms",
+        "pressX": "3px",
+        "pressY": "0px"
+      }
+    },
+    "performance": {
+      "compositedProperties": ["transform", "translate", "scale", "rotate", "opacity"],
+      "disallowedKeyframes": ["box-shadow", "width", "height", "top", "left", "margin", "padding", "filter"],
+      "maxAmbientLoopsPerViewport": 1,
+      "pauseWhenHidden": true
+    }
   }
 }

@@ -89,29 +89,27 @@ const sectionObserver = new IntersectionObserver((entries) => {
 
 sections.forEach((section) => sectionObserver.observe(section));
 
+let pendingReveals = revealNodes.filter((node) => node.dataset.visible !== 'true').length;
+
 const revealObserver = new IntersectionObserver((entries, observer) => {
   entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
     entry.target.dataset.visible = 'true';
     observer.unobserve(entry.target);
+    pendingReveals -= 1;
   });
-}, { threshold: 0.12 });
+  if (pendingReveals <= 0) observer.disconnect();
+}, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
 
 revealNodes
   .filter((node) => node.dataset.visible !== 'true')
   .forEach((node) => revealObserver.observe(node));
 
-function revealInViewport() {
-  revealNodes.forEach((node) => {
-    if (node.dataset.visible === 'true') return;
-    const rect = node.getBoundingClientRect();
-    if (rect.top < innerHeight * 0.94 && rect.bottom > 0) node.dataset.visible = 'true';
-  });
+function syncVisibilityState() {
+  root.dataset.pageHidden = String(document.hidden);
 }
-
-addEventListener('scroll', revealInViewport, { passive: true });
-addEventListener('resize', revealInViewport, { passive: true });
-requestAnimationFrame(() => requestAnimationFrame(revealInViewport));
+document.addEventListener('visibilitychange', syncVisibilityState);
+syncVisibilityState();
 
 function setTheme(theme) {
   const profile = themeProfiles[theme] || themeProfiles.endfield;
@@ -158,11 +156,11 @@ function selectTab(tab) {
 tabs.forEach((tab, index) => {
   tab.addEventListener('click', () => selectTab(tab));
   tab.addEventListener('keydown', (event) => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     let next = index;
-    if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-    if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length;
     if (event.key === 'Home') next = 0;
     if (event.key === 'End') next = tabs.length - 1;
     tabs[next].focus();

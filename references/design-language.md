@@ -95,13 +95,18 @@ Use semantic roles rather than copying every sampled hex.
 
 ## Motion
 
-Observed patterns include masked reveals, horizontal background rolls, clipped wipes, breathing signal blocks, short directional shakes, floating character layers, and 1.6–2s scroll hints.
+Observed patterns include masked reveals, horizontal background rolls, clipped wipes, breathing signal blocks, short directional presses, floating character layers, and 1.6–2s scroll hints. See [motion-performance.md](motion-performance.md) for the complete family easing matrix and performance contract.
 
-- Use 180–350ms for direct interaction.
-- Use 500–900ms for section reveals.
-- Use 1.6–2.4s for restrained attention loops.
+- Use 90–130ms for tactile press acknowledgment (`:active`).
+- Use 160–240ms for direct interaction (hover, selection strip, tabs, focus).
+- Use 240–380ms for dialog entrance, panel state refresh, and commitment sweeps.
+- Use 480–720ms for section reveals (at most 4 staggered steps).
+- Use 1.8–2.4s for restrained, state-owned attention loops; pause when offscreen or when the tab is hidden.
+- Match easing and press direction to the chosen family (`ark` tactical cut, `endfield` calibrated detent, `exa` smooth orbital settle, `popucom` crisp physical press, `corporate` quiet editorial glide).
 - Use `steps()` only for sprite-like or data-ticker effects.
 - Move 4–16px for UI feedback; reserve larger travel for full-section transitions.
+- Animate compositor-friendly properties (`transform`/`translate`/`scale`, `opacity`, and bounded one-shot `clip-path` reveals); never animate `box-shadow`, layout dimensions, or `transition: all`.
+- Gate hover movement behind `@media (hover: hover) and (pointer: fine)` and set `touch-action: manipulation` on interactive controls.
 - Pause or remove nonessential loops under `prefers-reduced-motion: reduce`.
 - Never rely on opacity-only fading for every state change; add direction or clipping where useful.
 

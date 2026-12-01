@@ -53,12 +53,14 @@ Do not mirror the same metric across owners to fill space.
 - Preserve the selected record, current state, and primary action above the fold when practical.
 - Test portrait, desktop, and short-wide layouts.
 
-## Motion
+## Motion & interaction performance
 
-- Direct feedback: 160–320ms.
-- Section or record reveal: 420–800ms.
-- Restrained attention loop: 1.6–2.4s and never on essential reading.
-- Prefer directional wipe, mask, rule travel, or state-owned instrument movement.
+- Tactile press: 90–130ms; direct feedback: 160–240ms.
+- Section or record reveal: 420–760ms.
+- Restrained attention loop: 1.8–2.4s, never on essential reading, and paused when the tab is hidden or the owning state ends.
+- Prefer compositor-friendly `transform`/`translate`/`scale` and `opacity` for loops and direct feedback; avoid animating `box-shadow`, layout dimensions, or `transition: all`.
+- Never use forced synchronous reflow (`void el.offsetWidth`) or scroll-time `getBoundingClientRect()` polling; keep rapid clicks interruptible by cancelling prior timers/frames.
+- Set `touch-action: manipulation` on interactive controls, gate hover movement behind `@media (hover: hover) and (pointer: fine)`, and apply `contain: layout paint` to isolated instruments.
 - Provide `prefers-reduced-motion` parity.
 
 ## Accessibility

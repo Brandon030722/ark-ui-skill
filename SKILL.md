@@ -31,7 +31,7 @@ For design and refinement in either branch, apply [task-first refinement](refere
    - `4 / maximal / 极繁`: bespoke section compositions, state-driven instrumentation, and coordinated motion across a fully re-art-directed responsive system.
 4. If the user specifies a depth, preserve it. Otherwise default to `moderate` for productivity/product UI and `complex` for game-adjacent or showcase UI; state the assumption. Ask only when the depth would materially change scope or rework.
 5. Read [references/design-language.md](references/design-language.md), [references/depth-levels.md](references/depth-levels.md), and only the chosen family in [references/recipes.md](references/recipes.md). For multi-family comparisons or family-specific depth behavior, also read [references/family-depth-matrix.md](references/family-depth-matrix.md).
-6. For implementation or code review, also read [references/frontend-evidence.md](references/frontend-evidence.md).
+6. For implementation, animation, or code review, also read [references/frontend-evidence.md](references/frontend-evidence.md) and [references/motion-performance.md](references/motion-performance.md).
 7. For source attribution, provenance, or asset decisions, read [references/source-ledger.md](references/source-ledger.md) and [references/legal.md](references/legal.md).
 
 ## Lock the design contract
@@ -53,7 +53,7 @@ Depth measures implementation coverage and orchestration, not content density. I
 - Keep one dominant accent. Treat secondary accents as state or product-family signals.
 - Pair Chinese or primary labels with short uppercase English micro-labels only when it clarifies hierarchy.
 - Use square or very small-radius geometry, 1px rules, cropped edges, strong negative space, and intentional asymmetry.
-- Use motion to reveal hierarchy: masked slide, clipped wipe, restrained pulse, or directional drift. Honor `prefers-reduced-motion`.
+- Use motion to reveal hierarchy and confirm real state changes: family-specific easing curves, directional masked reveals, tactile `:active` press feedback, and smooth indicator travel. Keep animations on compositor-friendly properties (`transform`/`translate`/`scale`, `opacity`), avoid forced synchronous reflows (`offsetWidth`, scroll-time `getBoundingClientRect`), gate hover lifts behind `@media (hover: hover)`, set `touch-action: manipulation` on controls, pause ambient loops when offscreen or hidden, and honor `prefers-reduced-motion`. See [references/motion-performance.md](references/motion-performance.md).
 - Build responsive layouts deliberately. Convert side rails to compact top/bottom navigation on portrait screens; do not merely scale the desktop composition.
 - Preserve keyboard access, visible focus, readable contrast, semantic controls, and meaningful alt text.
 
@@ -134,6 +134,7 @@ is ugly, too dark, or too text-heavy:
 - Do not add random hexagons, terminal noise, scanlines, glitch, neon gradients, or dense HUD decoration without an information role.
 - Do not combine cyan, signal yellow, aqua, magenta, orange, and lime in one interface merely because they occur across different products.
 - Do not hide primary content behind splash screens, autoplay audio, or inaccessible hover-only controls.
+- Do not animate layout or paint-thrashing properties (`box-shadow`, `width`, `height`, `top`, `left`, `margin`, `padding`, `filter`) in keyframes/loops, do not use `transition: all`, and do not trigger forced synchronous reflows in click or scroll handlers.
 - Do not interpret `maximal` as permission for random HUD noise, fake system codes, perpetual motion, or decoration on every component.
 - Do not achieve `minimal` by deleting labels, states, focus cues, prerequisites, or necessary explanations.
 
@@ -176,6 +177,7 @@ Record the page URL, asset URL, retrieval date, observed framework, colors, font
 - `assets/showcases/`: five original, inspectable complex-level UI samples with four-level depth controls.
 - `assets/promo/`: editable promotional compositions and eight generated landscape/portrait PNGs.
 - `references/depth-levels.md`: four-level application-depth rubric, selection rules, complex-level calibration, and validation scorecard.
+- `references/motion-performance.md`: per-family motion curves, semantic timing budget, GPU-composited rules, INP responsiveness, and state-transition choreography.
 - `references/family-depth-matrix.md`: family-specific shell, content, instrumentation, and depth adaptation rules.
 - Starter and React assets expose `data-ark-depth` / `depth` alongside the existing family selector.
 - `scripts/scaffold-ark-ui.py`: copy a starter into a new or empty destination.

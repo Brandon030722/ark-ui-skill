@@ -38,15 +38,23 @@ Depth controls coordination:
 
 ## Timing and easing
 
-- Direct selection feedback: `160–280ms`.
-- Primary commitment: `360–680ms`.
-- Section or record reveal: `480–800ms`.
+- Tactile press acknowledgment (`:active`): `90–130ms`.
+- Direct selection feedback: `160–240ms`.
+- Dialog entrance and primary commitment: `280–580ms`.
+- Section or record reveal: `480–760ms`.
 - Route, chronology, or multi-stop draw: `720–1200ms`.
 - Attention loop for a live current state: `1.8–2.4s`.
-- Slow orientation loop for a bounded compass, ring, or dial: `6–14s`.
-- Use decisive cubic easing for civic, broadcast, logistics, and industrial motion; measured ease-in-out for laboratory, archive, alpine, nautical, and conservatory motion.
+- Slow orientation loop for a bounded compass, ring, or dial: `8–14s`.
+- Use decisive cubic easing (`cubic-bezier(0.16, 1, 0.3, 1)`) for civic, broadcast, logistics, and industrial motion (`lungmen-municipal`, `kazimierz-broadcast`, `penguin-logistics-street`, `blacksteel-contract`, `ursus-student`); measured ease (`cubic-bezier(0.25, 0.46, 0.45, 0.94)`) for laboratory, archive, alpine, nautical, dossier, notarial, and conservatory motion (`rhine-lab`, `laterano-notarial`, `siracusa-dossier`, `kjerag-alpine`, `iberia-nautical`, `yan-archival`, `leithanien-conservatory`).
 
 Do not chain more than four visible stagger steps before the primary information is readable.
+
+## Composited performance & interruption
+
+- **Compositor-only keyframes**: animate only `transform` (`translate`, `scale`, `rotate`) and `opacity` in loops and state feedback (one-shot arrival reveals may use bounded `clip-path`). Never animate `box-shadow`, `color`, layout dimensions, or infinite `clip-path` loops — replace pulsing shadows with a `::after` ring animating `transform: scale()` + `opacity`, and replace looping rule clips with `transform: scaleX()`.
+- **No `transition: all` and no `box-shadow` transitions**: explicitly list composited or lightweight visual transitions (`translate`, `scale`, `background-color`, `border-color`, `color`, `opacity`) so shadow recalculations never stall frame pacing.
+- **Zero forced synchronous reflow**: never trigger `void el.offsetWidth` to restart arrival or feedback animations; toggle animation classes via `requestAnimationFrame` or Web Animations API, and clear pending timers before restarting busy/commit animations on rapid clicks.
+- **Touch & containment**: set `touch-action: manipulation` on buttons and signature controls, gate hover displacement behind `@media (hover: hover) and (pointer: fine)`, apply `contain: layout paint` to self-contained instruments, and pause ambient loops when `document.hidden` is true.
 
 ## Accessibility and truth
 

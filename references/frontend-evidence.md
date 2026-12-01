@@ -123,13 +123,19 @@ Generate original textures:
 
 For halftone or diagram art, use an inline SVG with `currentColor`, low opacity, and `pointer-events:none`.
 
-### 6. Progressive motion
+### 6. Progressive motion & interaction performance
 
-- Use IntersectionObserver for section reveals.
-- Use CSS transitions for direct interaction.
-- Use requestAnimationFrame only for motion that cannot be expressed in CSS.
-- Pause offscreen media and loops.
-- Use a reduced-motion media query to disable continuous movement.
+Follow [motion-performance.md](motion-performance.md) for full timing and easing tables:
+
+- Use `IntersectionObserver` for section reveals and `unobserve()` revealed targets immediately; never poll `getBoundingClientRect()` on `scroll`.
+- Use CSS transitions on compositor-friendly properties (`transform`/`translate`/`scale`, `opacity`) for direct interaction; avoid animating `box-shadow` or using `transition: all`.
+- Never force synchronous reflow (`void el.offsetWidth`) to restart animations; cancel/re-add classes across `requestAnimationFrame` or use Web Animations API (`element.animate()`).
+- Clear pending timers on rapid clicks so busy/commit states remain interruptible and accurate.
+- Set `touch-action: manipulation` on interactive controls and gate hover lifts behind `@media (hover: hover) and (pointer: fine)`.
+- Apply `contain: layout paint` to isolated panels/art stages and `content-visibility: auto` to below-the-fold sections.
+- Pause offscreen media and ambient loops when `document.hidden` is true or the owning state ends.
+- Use `requestAnimationFrame` only for motion that cannot be expressed in CSS.
+- Gate non-essential motion behind `prefers-reduced-motion: no-preference` and provide a static `prefers-reduced-motion: reduce` fallback.
 
 ### 7. Responsive orientation
 

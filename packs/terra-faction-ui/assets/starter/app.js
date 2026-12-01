@@ -457,11 +457,35 @@ function updateRangeOutput() {
   rangeOutput.value = `${factionRange.value}${factionRange.dataset.unit ?? ""}`;
 }
 
-function restartMotion() {
-  root.classList.remove("motion-ready");
-  void root.offsetWidth;
-  requestAnimationFrame(() => root.classList.add("motion-ready"));
+const restartFrames = new WeakMap();
+let commitTimer = null;
+
+function restartClass(element, className) {
+  const pending = restartFrames.get(element);
+  if (pending) {
+    cancelAnimationFrame(pending.first);
+    if (pending.second) cancelAnimationFrame(pending.second);
+  }
+  element.classList.remove(className);
+  const token = { first: 0, second: 0 };
+  token.first = requestAnimationFrame(() => {
+    token.second = requestAnimationFrame(() => {
+      element.classList.add(className);
+      restartFrames.delete(element);
+    });
+  });
+  restartFrames.set(element, token);
 }
+
+function restartMotion() {
+  restartClass(root, "motion-ready");
+}
+
+function syncVisibilityState() {
+  root.dataset.pageHidden = String(document.hidden);
+}
+document.addEventListener("visibilitychange", syncVisibilityState);
+syncVisibilityState();
 
 function renderFaction() {
   const faction = factionSelect.value;
@@ -557,23 +581,23 @@ signatureControl.addEventListener("click", (event) => {
   }
 
   root.classList.remove("is-committed");
-  signatureControl.classList.remove("is-reacting");
-  void signatureControl.offsetWidth;
-  signatureControl.classList.add("is-reacting");
+  restartClass(signatureControl, "is-reacting");
 });
 primaryAction.addEventListener("click", () => {
+  if (commitTimer !== null) {
+    window.clearTimeout(commitTimer);
+    commitTimer = null;
+  }
   actionStatus.textContent = `${primaryAction.textContent}已记录。`;
   root.classList.add("is-committed");
-  actionStatus.classList.remove("is-visible");
-  primaryAction.classList.remove("is-committing");
-  void primaryAction.offsetWidth;
-  primaryAction.classList.add("is-committing");
   primaryAction.setAttribute("aria-busy", "true");
-  actionStatus.classList.add("is-visible");
-  window.setTimeout(() => {
+  restartClass(primaryAction, "is-committing");
+  restartClass(actionStatus, "is-visible");
+  commitTimer = window.setTimeout(() => {
     primaryAction.classList.remove("is-committing");
     primaryAction.removeAttribute("aria-busy");
-  }, 680);
+    commitTimer = null;
+  }, 600);
 });
 
 renderFaction();

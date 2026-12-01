@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import './ark-ui.css';
 
 export const arkThemes = ['ark', 'endfield', 'exa', 'popucom', 'corporate'];
@@ -28,12 +28,30 @@ export function ArkShell({
   children,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
+  const menuButtonRef = useRef(null);
   const profile = arkThemeProfiles[theme] || arkThemeProfiles.endfield;
 
   useEffect(() => setMenuOpen(false), [activeId]);
+  useEffect(() => {
+    const syncVisibility = () => setPageHidden(document.hidden);
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => document.removeEventListener('visibilitychange', syncVisibility);
+  }, []);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   return (
-    <div className="arkR-shell" data-ark-theme={theme} data-ark-depth={depth}>
+    <div className="arkR-shell" data-ark-theme={theme} data-ark-depth={depth} data-page-hidden={pageHidden || undefined}>
       <header className="arkR-topbar">
         <div className="arkR-brand">
           <span className="arkR-brandMark" aria-hidden="true" />
@@ -41,6 +59,7 @@ export function ArkShell({
         </div>
         <span className="arkR-online"><i aria-hidden="true" /> {status || profile.status}</span>
         <button
+          ref={menuButtonRef}
           className="arkR-menu"
           type="button"
           aria-expanded={menuOpen}
@@ -126,11 +145,11 @@ export function ArkTabs({ items = [], label = 'Details' }) {
   const [selected, setSelected] = useState(items[0]?.id);
 
   function onKeyDown(event, index) {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     let next = index;
-    if (event.key === 'ArrowLeft') next = (index - 1 + items.length) % items.length;
-    if (event.key === 'ArrowRight') next = (index + 1) % items.length;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % items.length;
     if (event.key === 'Home') next = 0;
     if (event.key === 'End') next = items.length - 1;
     setSelected(items[next].id);

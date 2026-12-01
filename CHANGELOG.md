@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a dedicated motion and interaction performance contract (`references/motion-performance.md`) and expanded `ark-ui.tokens.json` with per-family easing curves, tactile press vectors, semantic timing budgets, and GPU-composited performance guardrails.
+- Upgraded the vanilla starter, React component kit, product showcases, and Terra faction starter to eliminate paint-heavy `box-shadow`/`clip-path`/`color` loop animations, remove scroll-time `getBoundingClientRect()` polling and forced synchronous reflows (`offsetWidth`), fix primary-action press double-shift and rapid-click timer races, pause ambient loops when tabs are hidden, and add `touch-action: manipulation`, `@media (hover: hover)` gating, `contain`/`content-visibility`, and crisp dialog/tab/record transitions.
+- Extended `scripts/audit-ark-ui.mjs` and `packs/terra-faction-ui/scripts/audit-faction-ui.mjs` to flag non-composited keyframes, `transition: all`, and forced synchronous reflow restarts.
 - Extended OJO-style main-flow interactions to all 17 studies. Ark shows a route hold and its cause, Endfield compares live transfer constraints, Ex Astris exposes a dated chronology, POPUCOM retains the active challenge in keyboard flow, and Corporate opens the selected project case.
 - Added faction-specific readiness signals and cancellable confirmations to the twelve Terra primary actions. Blockers, decision summaries and committed states use each faction's live values. Added browser coverage for all seventeen flows at desktop and phone widths.
 - Rebuilt the POPUCOM lobby around an interactive course and party roster. Route switches update the checkpoint and clear readiness for the previous course. Readiness and keyboard focus both have visible state cues.

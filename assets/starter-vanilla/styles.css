@@ -12,9 +12,14 @@
   --ark-serif: "Noto Serif SC", "Source Han Serif SC", serif;
   --ark-rule: rgb(25 25 25 / 24%);
   --ark-paper-rule: rgb(255 255 255 / 22%);
-  --ark-direct: 240ms;
-  --ark-reveal: 650ms;
-  --ark-ease: cubic-bezier(.22, .8, .2, 1);
+  --ark-press: 110ms;
+  --ark-direct: 200ms;
+  --ark-settle: 320ms;
+  --ark-reveal: 600ms;
+  --ark-ease: cubic-bezier(.2, .9, .2, 1);
+  --ark-press-x: 0px;
+  --ark-press-y: 2px;
+  --ark-press-scale: 1;
   --ark-radius: 2px;
   --ark-depth-grid-opacity: .65;
   --ark-depth-art-opacity: .88;
@@ -61,6 +66,12 @@
   --ark-muted: #8d9396;
   --ark-panel: rgb(8 10 11 / 82%);
   --ark-radius: 0;
+  --ark-direct: 180ms;
+  --ark-reveal: 560ms;
+  --ark-ease: cubic-bezier(.16, 1, .3, 1);
+  --ark-press-x: 2px;
+  --ark-press-y: 0px;
+  --ark-press-scale: 1;
 }
 
 [data-ark-theme="exa"] {
@@ -73,6 +84,12 @@
   --ark-panel: rgb(8 9 20 / 78%);
   --ark-display: var(--ark-serif);
   --ark-radius: 999px;
+  --ark-direct: 240ms;
+  --ark-reveal: 680ms;
+  --ark-ease: cubic-bezier(.25, .46, .45, .94);
+  --ark-press-x: 0px;
+  --ark-press-y: 0px;
+  --ark-press-scale: .985;
 }
 
 [data-ark-theme="popucom"] {
@@ -84,6 +101,12 @@
   --ark-muted: #5a5a5a;
   --ark-panel: rgb(20 20 20 / 86%);
   --ark-radius: 999px;
+  --ark-direct: 150ms;
+  --ark-reveal: 480ms;
+  --ark-ease: cubic-bezier(.22, 1.15, .36, 1);
+  --ark-press-x: 0px;
+  --ark-press-y: 3px;
+  --ark-press-scale: 1;
 }
 
 [data-ark-theme="corporate"] {
@@ -95,6 +118,12 @@
   --ark-muted: #8a8a8a;
   --ark-panel: rgb(0 0 0 / 88%);
   --ark-radius: 0;
+  --ark-direct: 200ms;
+  --ark-reveal: 540ms;
+  --ark-ease: cubic-bezier(.25, .1, .25, 1);
+  --ark-press-x: 3px;
+  --ark-press-y: 0px;
+  --ark-press-scale: 1;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -114,9 +143,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button, a { font: inherit; }
+button, a { font: inherit; touch-action: manipulation; }
 
-button { color: inherit; }
+button { color: inherit; -webkit-tap-highlight-color: transparent; }
 
 a { color: inherit; }
 
@@ -222,15 +251,36 @@ a:focus-visible {
 }
 
 .ark-pulse {
+  position: relative;
   width: .5rem;
   height: .5rem;
   background: var(--ark-state);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ark-state), transparent 55%);
-  animation: ark-pulse 1.8s ease-out infinite;
 }
 
-@keyframes ark-pulse {
-  70%, 100% { box-shadow: 0 0 0 .55rem transparent; }
+.ark-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ark-state);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ark-pulse::after {
+    animation: ark-pulse-ring 2s cubic-bezier(.16, 1, .3, 1) infinite;
+  }
+
+  [data-ark-depth="minimal"] .ark-pulse::after,
+  [data-page-hidden="true"] .ark-pulse::after {
+    animation-play-state: paused;
+    opacity: 0;
+  }
+}
+
+@keyframes ark-pulse-ring {
+  0% { transform: scale(1); opacity: .65; }
+  75%, 100% { transform: scale(2.6); opacity: 0; }
 }
 
 .ark-menu-button {
@@ -348,6 +398,8 @@ a:focus-visible {
   inset: 3% -4% 0 28%;
   color: var(--ark-ink);
   opacity: var(--ark-depth-art-opacity);
+  contain: layout paint;
+  pointer-events: none;
 }
 
 .ark-art::before,
@@ -492,7 +544,11 @@ a:focus-visible {
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
-  transition: background var(--ark-direct), color var(--ark-direct), transform var(--ark-direct);
+  transition:
+    background-color var(--ark-direct) ease,
+    color var(--ark-direct) ease,
+    translate var(--ark-press) var(--ark-ease),
+    scale var(--ark-press) var(--ark-ease);
 }
 
 .ark-button::before {
@@ -503,11 +559,18 @@ a:focus-visible {
   height: 56%;
   background: var(--ark-signal);
   clip-path: polygon(0 0, 45% 0, 45% 100%, 0 100%);
-  transition: clip-path var(--ark-direct), transform var(--ark-direct);
+  transition: clip-path var(--ark-direct) var(--ark-ease), transform var(--ark-direct) var(--ark-ease);
 }
 
-.ark-button:hover { transform: translateY(-2px); }
-.ark-button:hover::before { clip-path: polygon(0 18%, 100% 50%, 0 82%); transform: translateX(.25rem); }
+@media (hover: hover) and (pointer: fine) {
+  .ark-button:hover { translate: 0 -2px; }
+  .ark-button:hover::before { clip-path: polygon(0 18%, 100% 50%, 0 82%); transform: translateX(.25rem); }
+}
+
+.ark-button:active {
+  translate: var(--ark-press-x) var(--ark-press-y);
+  scale: var(--ark-press-scale);
+}
 
 .ark-button-primary { background: var(--ark-ink); color: #fff; }
 
@@ -641,6 +704,7 @@ a:focus-visible {
   border: 1px solid var(--ark-ink);
   background: color-mix(in srgb, var(--ark-paper), transparent 10%);
   box-shadow: var(--ark-depth-readout-shadow);
+  contain: layout paint;
 }
 
 .ark-readout-head {
@@ -697,6 +761,8 @@ a:focus-visible {
   padding: clamp(4rem, 8vw, 8rem) clamp(1.25rem, 6vw, 7rem);
   background: var(--ark-paper);
   border-top: 1px solid var(--ark-rule);
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 720px;
 }
 
 .ark-section-title {
@@ -736,6 +802,7 @@ a:focus-visible {
   flex-direction: column;
   padding: clamp(1.2rem, 3vw, 2.4rem);
   background: var(--ark-paper);
+  contain: layout paint;
 }
 
 .ark-module-dark { background: var(--ark-ink); color: #fff; }
@@ -827,12 +894,28 @@ a:focus-visible {
   font-family: var(--ark-mono);
   font-size: .68rem;
   letter-spacing: .08em;
-  transition: background var(--ark-direct), color var(--ark-direct), border-color var(--ark-direct);
+  transition:
+    background-color var(--ark-direct) ease,
+    color var(--ark-direct) ease,
+    border-color var(--ark-direct) ease,
+    translate var(--ark-press) var(--ark-ease);
 }
 
-.ark-theme-picker button:hover,
+.ark-theme-picker button:active,
+.ark-depth-picker button:active {
+  translate: var(--ark-press-x) var(--ark-press-y);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ark-theme-picker button:hover,
+  .ark-depth-picker button:hover {
+    border-color: var(--ark-signal);
+    background: var(--ark-signal);
+    color: var(--ark-ink);
+  }
+}
+
 .ark-theme-picker button.is-selected,
-.ark-depth-picker button:hover,
 .ark-depth-picker button.is-selected {
   border-color: var(--ark-signal);
   background: var(--ark-signal);
@@ -886,12 +969,34 @@ a:focus-visible {
   cursor: pointer;
   font: .72rem var(--ark-mono);
   letter-spacing: .06em;
+  transition: color var(--ark-direct) ease, background-color var(--ark-direct) ease, translate var(--ark-press) var(--ark-ease);
 }
 
-.ark-tablist button[aria-selected="true"] { color: #fff; background: rgb(255 255 255 / 5%); }
-.ark-tablist button[aria-selected="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: .35rem; background: var(--ark-signal); }
+.ark-tablist button::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: .35rem;
+  background: var(--ark-signal);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--ark-direct) var(--ark-ease);
+}
 
-.ark-tabpanels { min-height: 24rem; padding: clamp(1.5rem, 4vw, 4rem); }
+.ark-tablist button:active { translate: var(--ark-press-x) var(--ark-press-y); }
+.ark-tablist button[aria-selected="true"] { color: #fff; background: rgb(255 255 255 / 5%); }
+.ark-tablist button[aria-selected="true"]::before { transform: scaleY(1); }
+
+.ark-tabpanels { min-height: 24rem; padding: clamp(1.5rem, 4vw, 4rem); contain: layout paint; }
+@media (prefers-reduced-motion: no-preference) {
+  .ark-tabpanels [role="tabpanel"]:not([hidden]) {
+    animation: ark-panel-enter var(--ark-settle) var(--ark-ease) both;
+  }
+}
+@keyframes ark-panel-enter {
+  from { opacity: 0; translate: 8px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
 .ark-tabpanels h3 { margin: 0 0 1.25rem; max-width: 10ch; font: 900 clamp(2.8rem, 6vw, 6.5rem)/.85 var(--ark-display); letter-spacing: -.06em; text-transform: uppercase; }
 .ark-tabpanels p:not(.ark-panel-label) { max-width: 46rem; line-height: 1.7; color: rgb(255 255 255 / 74%); }
 
@@ -990,7 +1095,8 @@ a:focus-visible {
   .ark-archive-layout { grid-template-columns: 1fr; }
   .ark-tablist { flex-direction: row; overflow-x: auto; }
   .ark-tablist button { min-width: max-content; flex: 1; }
-  .ark-tablist button[aria-selected="true"]::before { inset: auto 0 0; width: auto; height: .25rem; }
+  .ark-tablist button::before { inset: auto 0 0; width: auto; height: .25rem; transform: scaleX(0); transform-origin: left; }
+  .ark-tablist button[aria-selected="true"]::before { transform: scaleX(1); }
   .ark-tabpanels { min-height: 22rem; padding: 2rem 1.25rem; }
   .ark-tabpanels h3 { font-size: clamp(2.7rem, 15vw, 5rem); }
   .ark-footer { grid-column: 1; flex-direction: column; padding: 1rem 1.15rem; }

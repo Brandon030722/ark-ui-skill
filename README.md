@@ -120,6 +120,7 @@ React 使用：
 - `SKILL.md`：核心工作流与触发规则。
 - `references/depth-levels.md`：完整四档规范、第 3 档参考标尺和验收维度。
 - `references/design-language.md`：共享视觉语法。
+- `references/motion-performance.md`：五族专属缓动与按压向量、GPU 合成层动效规范、INP 响应与渲染隔离约束。
 - `references/recipes.md`：五种风格族配方。
 - `references/family-depth-matrix.md`：每个风格族在四档深度下的壳层、内容和仪表规则。
 - `assets/starter-vanilla/`：带风格与深度选择器的原生 HTML/CSS/JS 示例。
